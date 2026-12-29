@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cara o sello</title>
+<meta name="description" content="Lanza una, dos o tres monedas para decidir cualquier juego: cara o sello, con cuentas y últimos lanzamientos.">
+<meta name="theme-color" content="#0c3b30">
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../../shared/base.css">
+<link rel="stylesheet" href="../../shared/back-home.css">
+<link rel="stylesheet" href="../../styles/app.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body class="grid h-safe-screen grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_100px] gap-3 overflow-hidden bg-ground px-4.5 pt-3.5 pb-5 font-sans font-bold text-cream select-none roomy:grid-rows-[60px_minmax(0,1fr)_124px] roomy:gap-5.5 roomy:px-8 roomy:pt-6 roomy:pb-8 tall:grid-rows-[auto_minmax(0,1fr)_84px_84px_72px] tall:px-4 tall:pt-4 tall:pb-6">
+<header class="flex items-center gap-4 tall:flex-wrap tall:gap-3">
+<a class="back-home border-0! bg-panel! roomy:size-15!" href="../../index.html" aria-label="Volver a la sala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M13 4l-8 8 8 8M5 12h15"/></svg></a>
+<h1 class="font-display text-4xl leading-none font-normal whitespace-nowrap roomy:text-[2.875rem] tall:flex-1 tall:text-[2rem]">Cara o sello</h1>
+<p class="flex-1 text-center font-display text-[1.5625rem] leading-none font-normal whitespace-nowrap text-soft data-result:text-mango roomy:text-3xl tall:order-last tall:basis-[calc(100%-10rem)] tall:text-[1.375rem]" aria-live="polite" data-status>Toca la moneda</p>
+<div class="flex bg-panel tall:order-last" role="group" aria-label="Cuántas monedas lanzar">
+<button class="group grid h-13 w-12 cursor-pointer content-center justify-items-center gap-1 focus-visible:z-1 aria-pressed:bg-mango aria-pressed:text-ink focus-visible:outline-4 focus-visible:outline-offset-3 focus-visible:outline-cream roomy:h-15 roomy:w-14 tall:h-12" type="button" aria-label="1 moneda" aria-pressed="true" data-coin-count="1"><span class="font-display text-2xl leading-none font-normal">1</span><span class="flex gap-0.75" aria-hidden="true"><i class="size-2 rounded-full bg-mango group-aria-pressed:bg-ink"></i></span></button>
+<button class="group grid h-13 w-12 cursor-pointer content-center justify-items-center gap-1 focus-visible:z-1 aria-pressed:bg-mango aria-pressed:text-ink focus-visible:outline-4 focus-visible:outline-offset-3 focus-visible:outline-cream roomy:h-15 roomy:w-14 tall:h-12" type="button" aria-label="2 monedas" aria-pressed="false" data-coin-count="2"><span class="font-display text-2xl leading-none font-normal">2</span><span class="flex gap-0.75" aria-hidden="true"><i class="size-2 rounded-full bg-mango group-aria-pressed:bg-ink"></i><i class="size-2 rounded-full bg-mango group-aria-pressed:bg-ink"></i></span></button>
+<button class="group grid h-13 w-12 cursor-pointer content-center justify-items-center gap-1 focus-visible:z-1 aria-pressed:bg-mango aria-pressed:text-ink focus-visible:outline-4 focus-visible:outline-offset-3 focus-visible:outline-cream roomy:h-15 roomy:w-14 tall:h-12" type="button" aria-label="3 monedas" aria-pressed="false" data-coin-count="3"><span class="font-display text-2xl leading-none font-normal">3</span><span class="flex gap-0.75" aria-hidden="true"><i class="size-2 rounded-full bg-mango group-aria-pressed:bg-ink"></i><i class="size-2 rounded-full bg-mango group-aria-pressed:bg-ink"></i><i class="size-2 rounded-full bg-mango group-aria-pressed:bg-ink"></i></span></button>
+</div>
+<button class="grid h-13 cursor-pointer place-items-center bg-panel px-5 text-lg font-extrabold focus-visible:outline-4 focus-visible:outline-offset-3 focus-visible:outline-cream roomy:h-15 tall:w-13 tall:px-0" type="button" aria-label="Empezar de cero" data-start-over><span class="tall:hidden">Empezar de cero</span><svg class="hidden size-6.5 tall:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true"><path d="M5 4v5h5M5.500 9A8 8 0 1 1 4 13"/></svg></button>
+<button class="group grid size-13 cursor-pointer place-items-center bg-panel focus-visible:outline-4 focus-visible:outline-offset-3 focus-visible:outline-cream roomy:size-15" type="button" aria-label="Silenciar" data-mute><svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="group-data-muted:hidden" d="M17 9c1.4 1.8 1.4 4.2 0 6M20 6.5c2.7 3.3 2.7 7.7 0 11"/><path class="hidden group-data-muted:block" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+</header>
+<button class="relative block min-h-0 w-full cursor-pointer touch-manipulation [--frame:10px] border-(length:--frame) border-wood-frame bg-cloth shadow-tray inset-shadow-cloth focus-visible:outline-4 focus-visible:outline-offset-3 focus-visible:outline-cream" type="button" aria-label="Lanzar la moneda" data-tray>
+<span class="@container-size absolute -inset-(--frame) block overflow-x-clip">
+<span class="group pointer-events-none coin-stage" data-stage>
+<span class="contents" data-coins></span>
+<svg class="coin-burst invisible data-shown:visible tall:group-data-several:hidden" viewBox="0 0 460 140" aria-hidden="true" data-burst><path class="fill-cream stroke-ink" stroke-width="4" stroke-linejoin="round" transform="rotate(-3 230 70)" d="M414 70L447.7 82.9L400 88.4L414.6 106.7L360.1 103.9L353.3 124.9L300.4 114.3L273.3 134.7L230 118L186.7 134.7L159.6 114.3L106.7 124.9L99.9 103.9L45.4 106.7L60 88.4L12.3 82.9L46 70L12.3 57.1L60 51.6L45.4 33.3L99.9 36.1L106.7 15.1L159.6 25.7L186.7 5.3L230 22L273.3 5.3L300.4 25.7L353.3 15.1L360.1 36.1L414.6 33.3L400 51.6L447.7 57.1z"/><text class="fill-ink font-display text-[60px] font-normal data-long:text-[38px]" x="230" y="70" dominant-baseline="central" text-anchor="middle" data-burst-text></text></svg>
+</span>
+</span>
+</button>
+<section class="grid min-h-0 grid-cols-[150px_150px_minmax(0,1fr)_190px] gap-2 roomy:grid-cols-[200px_200px_minmax(0,1fr)_268px] tall:contents" aria-label="Cuentas y lanzamientos">
+<div class="contents tall:grid tall:grid-cols-2 tall:gap-2">
+<div class="flex items-center justify-center gap-2.5 bg-tile roomy:gap-3.5"><svg class="size-15 roomy:size-19 tall:size-14" viewBox="0 0 240 240" aria-hidden="true"><use href="#heads"/></svg><p class="font-display font-normal"><span class="block text-lg leading-[1.1] text-soft roomy:text-[1.375rem]">Cara</span><span class="block text-[2.125rem] leading-none roomy:text-[2.75rem]" data-total="heads">0</span></p></div>
+<div class="flex items-center justify-center gap-2.5 bg-tile roomy:gap-3.5"><svg class="size-15 roomy:size-19 tall:size-14" viewBox="0 0 240 240" aria-hidden="true"><use href="#tails"/></svg><p class="font-display font-normal"><span class="block text-lg leading-[1.1] text-soft roomy:text-[1.375rem]">Sello</span><span class="block text-[2.125rem] leading-none roomy:text-[2.75rem]" data-total="tails">0</span></p></div>
+</div>
+<div class="flex min-w-0 flex-col justify-center gap-1.75 overflow-hidden bg-tile px-3.5 py-2.5 roomy:gap-2.5 roomy:px-4.5 roomy:py-3.5">
+<h2 class="text-base leading-[1.2] text-soft roomy:text-lg">Últimos lanzamientos</h2>
+<div class="h-9 roomy:h-11 tall:h-8.5">
+<p class="text-[1.0625rem] leading-9 roomy:leading-11 tall:leading-8.5" data-no-throws>Aún no hay</p>
+<ol class="flex h-full flex-wrap gap-1.5 overflow-hidden" data-latest></ol>
+</div>
+</div>
+<button class="cursor-pointer bg-mango font-display text-[2rem] font-normal text-ink shadow-action active:translate-y-1.25 active:shadow-action-pressed aria-disabled:translate-y-0 aria-disabled:shadow-action focus-visible:outline-4 focus-visible:outline-offset-3 focus-visible:outline-cream roomy:text-[2.5rem]" type="button" data-flip>Lanzar</button>
+</section>
+<template data-coin-template>
+<span class="coin-place">
+<svg class="absolute inset-[-50%] size-[200%] overflow-visible fill-none stroke-coin-shine opacity-0 tall:group-data-several:hidden" viewBox="-270 -270 540 540" stroke-linecap="round" aria-hidden="true" data-speed><path stroke-width="8" opacity=".35" d="M-97.2-78.2v54M97.2-78.2v54"/><path stroke-width="12" opacity=".5" d="M-35.1-78.2V19M35.1-78.2V19"/><g class="group-data-several:hidden"><path stroke-width="8" opacity=".7" d="M-178.2-229.4q-54 54 0 113.4M178.2-229.4q54 54 0 113.4"/><path stroke-width="6" opacity=".45" d="M-221.4-207.8q-35.1 35.1 0 70.2M221.4-207.8q35.1 35.1 0 70.2"/></g></svg>
+<span class="absolute top-[14%] -left-[2%] h-[98%] w-[104%] rounded-full bg-cloth-shadow opacity-55" data-shadow></span>
+<svg class="absolute inset-[-50%] size-[200%] opacity-0" viewBox="-270 -270 540 540" aria-hidden="true" data-sparks><path class="stroke-coin-shine" stroke-width="9" stroke-linecap="round" d="M162 0L207.9 0M146 56.2L170.3 65.6M101 101.3L129.6 130M36 126.4L42.1 147.4M-36 126.4L-46.3 162.2M-101 101.3L-117.8 118.2M-146 56.2L-187.3 72.2M-162 0L-189 0M-146 -56.2L-187.3 -72.2M-101 -101.3L-117.8 -118.2M-36 -126.4L-46.3 -162.2M36 -126.4L42.1 -147.4M101 -101.3L129.6 -130M146 -56.2L170.3 -65.6"/></svg>
+<span class="absolute inset-0 z-1 perspective-coin" data-lift>
+<span class="absolute inset-0 transform-3d" data-coin>
+<span class="coin-slice bg-mango-edge group-data-several:hidden" style="--slice:-5"></span>
+<span class="coin-slice bg-coin-rim group-data-several:hidden" style="--slice:-4"></span>
+<span class="coin-slice bg-mango-edge" style="--slice:-3"></span>
+<span class="coin-slice bg-coin-rim" style="--slice:-2"></span>
+<span class="coin-slice bg-mango-edge" style="--slice:-1"></span>
+<span class="coin-slice bg-coin-rim" style="--slice:0"></span>
+<span class="coin-slice bg-mango-edge" style="--slice:1"></span>
+<span class="coin-slice bg-coin-rim" style="--slice:2"></span>
+<span class="coin-slice bg-mango-edge" style="--slice:3"></span>
+<span class="coin-slice bg-coin-rim group-data-several:hidden" style="--slice:4"></span>
+<span class="coin-slice bg-mango-edge group-data-several:hidden" style="--slice:5"></span>
+<svg class="coin-face" viewBox="0 0 240 240" aria-hidden="true"><use href="#heads"/><g class="font-display text-[25px]" fill="#5a3a05" text-anchor="middle"><text transform="rotate(-25.5 120 120)" x="120" y="35">C</text><text transform="rotate(-8.5 120 120)" x="120" y="35">A</text><text transform="rotate(8.5 120 120)" x="120" y="35">R</text><text transform="rotate(25.5 120 120)" x="120" y="35">A</text></g><g fill="#b87a10"><circle cx="186.5" cy="53.5" r="4"/><circle cx="201.4" cy="73" r="4"/><circle cx="210.8" cy="95.7" r="4"/><circle cx="214" cy="120" r="4"/><circle cx="210.8" cy="144.3" r="4"/><circle cx="201.4" cy="167" r="4"/><circle cx="186.5" cy="186.5" r="4"/><circle cx="167" cy="201.4" r="4"/><circle cx="144.3" cy="210.8" r="4"/><circle cx="120" cy="214" r="4"/><circle cx="95.7" cy="210.8" r="4"/><circle cx="73" cy="201.4" r="4"/><circle cx="53.5" cy="186.5" r="4"/><circle cx="38.6" cy="167" r="4"/><circle cx="29.2" cy="144.3" r="4"/><circle cx="26" cy="120" r="4"/><circle cx="29.2" cy="95.7" r="4"/><circle cx="38.6" cy="73" r="4"/><circle cx="53.5" cy="53.5" r="4"/></g></svg>
+<svg class="coin-face coin-face-back" viewBox="0 0 240 240" aria-hidden="true"><use href="#tails"/><g class="font-display text-[25px]" fill="#5a3a05" text-anchor="middle"><text transform="rotate(-34.0 120 120)" x="120" y="35">S</text><text transform="rotate(-17.0 120 120)" x="120" y="35">E</text><text transform="rotate(0.0 120 120)" x="120" y="35">L</text><text transform="rotate(17.0 120 120)" x="120" y="35">L</text><text transform="rotate(34.0 120 120)" x="120" y="35">O</text></g><g fill="#b87a10"><circle cx="201.4" cy="73" r="4"/><circle cx="210.8" cy="95.7" r="4"/><circle cx="214" cy="120" r="4"/><circle cx="210.8" cy="144.3" r="4"/><circle cx="201.4" cy="167" r="4"/><circle cx="186.5" cy="186.5" r="4"/><circle cx="167" cy="201.4" r="4"/><circle cx="144.3" cy="210.8" r="4"/><circle cx="120" cy="214" r="4"/><circle cx="95.7" cy="210.8" r="4"/><circle cx="73" cy="201.4" r="4"/><circle cx="53.5" cy="186.5" r="4"/><circle cx="38.6" cy="167" r="4"/><circle cx="29.2" cy="144.3" r="4"/><circle cx="26" cy="120" r="4"/><circle cx="29.2" cy="95.7" r="4"/><circle cx="38.6" cy="73" r="4"/></g></svg>
+</span>
+</span>
+</span>
+</template>
+<template data-side-template><svg class="size-9 group-data-several:size-7 roomy:size-11 roomy:group-data-several:size-8.5 tall:size-8.5" viewBox="0 0 240 240" aria-hidden="true"><use/></svg></template>
+<svg class="hidden" aria-hidden="true">
+<symbol id="heads" viewBox="0 0 240 240"><circle cx="120" cy="120" r="119" fill="#b87a10"/><circle cx="120" cy="120" r="113" fill="#ffc145"/><path d="M22 92A102 102 0 0 1 92 22" fill="none" stroke="#ffe6a8" stroke-width="7" stroke-linecap="round"/><circle cx="120" cy="120" r="77" fill="#b87a10"/><circle cx="120" cy="120" r="72" fill="#fff0c2"/><path d="M-9 -45L0 -65L9 -45z" fill="#d9481c" transform="translate(120 120) rotate(0)"/><path d="M-9 -45L0 -65L9 -45z" fill="#d9481c" transform="translate(120 120) rotate(30)"/><path d="M-9 -45L0 -65L9 -45z" fill="#d9481c" transform="translate(120 120) rotate(60)"/><path d="M-9 -45L0 -65L9 -45z" fill="#d9481c" transform="translate(120 120) rotate(90)"/><path d="M-9 -45L0 -65L9 -45z" fill="#d9481c" transform="translate(120 120) rotate(120)"/><path d="M-9 -45L0 -65L9 -45z" fill="#d9481c" transform="translate(120 120) rotate(150)"/><path d="M-9 -45L0 -65L9 -45z" fill="#d9481c" transform="translate(120 120) rotate(180)"/><path d="M-9 -45L0 -65L9 -45z" fill="#d9481c" transform="translate(120 120) rotate(210)"/><path d="M-9 -45L0 -65L9 -45z" fill="#d9481c" transform="translate(120 120) rotate(240)"/><path d="M-9 -45L0 -65L9 -45z" fill="#d9481c" transform="translate(120 120) rotate(270)"/><path d="M-9 -45L0 -65L9 -45z" fill="#d9481c" transform="translate(120 120) rotate(300)"/><path d="M-9 -45L0 -65L9 -45z" fill="#d9481c" transform="translate(120 120) rotate(330)"/><circle cx="120" cy="120" r="44" fill="#ffc145" stroke="#d9481c" stroke-width="5"/><circle cx="105" cy="111" r="6" fill="#21160c"/><circle cx="135" cy="111" r="6" fill="#21160c"/><path d="M99 126q21 24 42 0z" fill="#21160c" stroke="#21160c" stroke-width="4" stroke-linejoin="round"/><circle cx="92" cy="124" r="5" fill="#ff7d9c"/><circle cx="148" cy="124" r="5" fill="#ff7d9c"/></symbol>
+<symbol id="tails" viewBox="0 0 240 240"><circle cx="120" cy="120" r="119" fill="#b87a10"/><circle cx="120" cy="120" r="113" fill="#ffc145"/><path d="M22 92A102 102 0 0 1 92 22" fill="none" stroke="#ffe6a8" stroke-width="7" stroke-linecap="round"/><circle cx="120" cy="120" r="77" fill="#b87a10"/><circle cx="120" cy="120" r="72" fill="#2f9c8f"/><path d="M58 137C74 116 166 116 182 137C172 160 68 160 58 137z" fill="#fff6e0" stroke="#21160c" stroke-width="4" stroke-linejoin="round"/><path d="M69 139C86 126 154 126 171 139C158 151 82 151 69 139z" fill="none" stroke="#21160c" stroke-width="5" stroke-dasharray="9 5"/><path d="M87 133C88 96 97 84 120 90C143 84 152 96 153 133C140 142 100 142 87 133z" fill="#fff6e0" stroke="#21160c" stroke-width="4" stroke-linejoin="round"/><path d="M88 125C100 133 140 133 152 125L153 133C140 142 100 142 87 133z" fill="#21160c"/><path d="M91 111C103 118 137 118 149 111" fill="none" stroke="#21160c" stroke-width="6" stroke-dasharray="7 4"/><path d="M96 99C108 104 132 104 144 99" fill="none" stroke="#21160c" stroke-width="4"/></symbol>
+</svg>
+</body>
+</html>

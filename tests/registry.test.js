@@ -34,8 +34,8 @@ describe('games registry', () => {
     }
   });
 
-  it('has only the dice turned on, for any game', () => {
-    assert.deepEqual(entries.filter(({ isReady }) => isReady).map(({ id, players }) => [id, players]), [['dice', 'Para cualquier juego']]);
+  it('has only the dice and the coin turned on, for any game', () => {
+    assert.deepEqual(entries.filter(({ isReady }) => isReady).map(({ id, players }) => [id, players]), [['dice', 'Para cualquier juego'], ['coin-flip', 'Para cualquier juego']]);
   });
 
   it('points ready games to an existing page', () => {
@@ -48,11 +48,11 @@ describe('games registry', () => {
 });
 
 describe('tools row', () => {
-  it('offers the dice, then the coin and the turns, both still to come', () => {
+  it('offers the dice and the coin, then the turns, still to come', () => {
     const { games: tools } = CATEGORIES.find(({ id }) => id === 'tools');
     assert.deepEqual(tools.map(({ id, title, players, isReady }) => ({ id, title, players, isReady })), [
       { id: 'dice', title: 'Dados', players: 'Para cualquier juego', isReady: true },
-      { id: 'coin-flip', title: 'Cara o sello', players: 'Para cualquier juego', isReady: false },
+      { id: 'coin-flip', title: 'Cara o sello', players: 'Para cualquier juego', isReady: true },
       { id: 'turns', title: 'Turnos', players: '2 a 10', isReady: false },
     ]);
   });

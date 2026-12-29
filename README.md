@@ -2,7 +2,7 @@
 
 A collection of family games made to share one tablet, with games to play alone and games to play together. The screens are in Spanish.
 
-Work in progress: the home screen and the 3D dice are ready, and every other game shows as "Pronto" for now. Match-3, Ball Sort, Memoria del arrecife and Escaleras y serpientes are already in the repository. Parqués, Triqui, Damas and Cuatro en línea come next.
+Work in progress: the home screen, the 3D dice and the coin flip are ready, and every other game shows as "Pronto" for now. Match-3, Ball Sort, Memoria del arrecife and Escaleras y serpientes are already in the repository. Parqués, Triqui, Damas and Cuatro en línea come next.
 
 Every game lives in its own folder, so one can change or break without touching the rest. It is all plain HTML and JavaScript with Tailwind CSS, and nothing is loaded from other sites.
 

@@ -2,6 +2,7 @@
 @source '../www/index.html';
 @source '../www/src';
 @source '../www/games/dice';
+@source '../www/games/coin-flip';
 
 /* Tablet in landscape is the starting point. */
 @custom-variant roomy (@media (width > 1100px) and (height > 700px) and (aspect-ratio >= 1));
@@ -28,6 +29,11 @@
   --color-wood-light: #99602f;
   --color-wood-dark: #5a3415;
   --color-streak: #ffd9a0;
+  --color-cloth: #1f4a86;
+  --color-cloth-shade: #12305c;
+  --color-cloth-shadow: #0a1f40;
+  --color-coin-rim: #d9951f;
+  --color-coin-shine: #ffe6a8;
 
   --shadow-tile: 0 6px 0 var(--color-tile-edge);
   --shadow-tile-pressed: 0 2px 0 var(--color-tile-edge);
@@ -36,6 +42,7 @@
   --shadow-action: 0 7px 0 var(--color-mango-edge);
   --shadow-action-pressed: 0 2px 0 var(--color-mango-edge);
   --inset-shadow-rim: inset 7px 7px 0 var(--color-felt-shade);
+  --inset-shadow-cloth: inset 7px 7px 0 var(--color-cloth-shade);
 
   --animate-burst: burst 1.7s ease-out both;
   --animate-rays: rays 450ms ease-out both;
@@ -149,4 +156,87 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* The tray where coins are flipped: in a row in landscape, stacked in portrait. It sits in a size container, and
+   everything about a coin follows from --coin, its diameter. The tray gives --frame, the thickness of its wood.
+   In the air a coin goes up by --coin-rise diameters and grows by --coin-growth. */
+@utility coin-stage {
+  --coin-count: 1;
+  --coin: min(52.5cqh, 76cqw / var(--coin-count));
+  --coin-rise: 0.8;
+  --coin-growth: 0.22;
+  --coin-top: calc(64.2cqh - var(--coin) / 2);
+
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  justify-items: center;
+  padding: var(--coin-top) var(--frame) 0;
+
+  @variant tall {
+    --coin: min(58.7cqw, 87cqh);
+    --coin-rise: 0.833;
+    --coin-top: calc(60.6cqh - var(--coin) / 2);
+
+    grid-auto-flow: row;
+    align-content: start;
+
+    /* Little room between them: they rise less, so that they never touch. */
+    &[data-several] {
+      --coin: min(58.7cqw, 87cqh / (1.2 * var(--coin-count) - 0.2));
+      --coin-rise: 0.3;
+      --coin-growth: 0.06;
+      --coin-top: 6.5cqh;
+
+      row-gap: calc(var(--coin) * 0.2);
+    }
+  }
+}
+
+@utility coin-place {
+  position: relative;
+  display: block;
+  width: var(--coin);
+  height: var(--coin);
+}
+
+@utility perspective-coin {
+  perspective: calc(var(--coin) * 5);
+}
+
+/* The thickness of the coin: discs one behind another, from --slice -5 to 5. Several coins use fewer, further apart. */
+@utility coin-slice {
+  --slice-gap: 0.0075;
+
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transform: translateZ(calc(var(--coin) * var(--slice) * var(--slice-gap)));
+
+  [data-several] & {
+    --slice-gap: 0.0125;
+  }
+}
+
+@utility coin-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  transform: translateZ(calc(var(--coin) * 0.0393));
+}
+
+@utility coin-face-back {
+  transform: rotateX(180deg) translateZ(calc(var(--coin) * 0.0393));
+}
+
+@utility coin-burst {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--coin) * 0.111);
+  left: 50%;
+  width: min(var(--coin) * 1.7, 90cqw);
+  translate: -50%;
 }
