@@ -7,12 +7,14 @@ const ARROWS = {
   next: { label: 'Ver los juegos siguientes', path: 'M12 6l10 10-10 10', side: 'right-0' },
 };
 
-const CARD = 'grow-0 shrink-0 basis-card snap-start bg-tile shadow-tile';
-const PRESSABLE = 'active:translate-y-1 active:shadow-tile-pressed focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-cream';
+const CARD = 'grow-0 shrink-0 basis-card snap-start bg-tile';
+const PRESSABLE = 'shadow-tile active:translate-y-1 active:shadow-tile-pressed focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-cream';
+// Dimmed and flat, so it does not look like something to tap.
+const INACTIVE = 'cursor-default select-none text-soft';
 
 function createCard(document, { title, players, path, cover, isReady }) {
   const children = [
-    element(document, 'img', { className: 'aspect-336/206 w-full object-cover', src: cover, alt: '', draggable: 'false' }),
+    element(document, 'img', { className: `aspect-336/206 w-full object-cover ${isReady ? '' : 'opacity-40'}`, src: cover, alt: '', draggable: 'false' }),
     element(document, 'span', { className: 'flex min-h-13 items-center justify-between gap-2.5 px-4 py-1.5' }, [
       element(document, 'span', { className: 'font-display text-2xl leading-[1.1] font-normal', text: title, 'data-title': '' }),
       element(document, 'span', { className: `whitespace-nowrap ${isReady ? 'text-soft' : 'bg-mango px-2.5 py-0.5 text-ink'}`, text: isReady ? players : 'Pronto', 'data-players': '' }),
@@ -20,7 +22,7 @@ function createCard(document, { title, players, path, cover, isReady }) {
   ];
   return isReady
     ? element(document, 'a', { className: `${CARD} ${PRESSABLE}`, href: path }, children)
-    : element(document, 'div', { className: CARD, 'data-upcoming': '' }, children);
+    : element(document, 'div', { className: `${CARD} ${INACTIVE}`, 'data-upcoming': '' }, children);
 }
 
 function createArrow(document, side) {

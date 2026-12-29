@@ -47,6 +47,17 @@ describe('games registry', () => {
   });
 });
 
+describe('tools row', () => {
+  it('offers the dice, then the coin and the turns, both still to come', () => {
+    const { games: tools } = CATEGORIES.find(({ id }) => id === 'tools');
+    assert.deepEqual(tools.map(({ id, title, players, isReady }) => ({ id, title, players, isReady })), [
+      { id: 'dice', title: 'Dados', players: 'Para cualquier juego', isReady: true },
+      { id: 'coin-flip', title: 'Cara o sello', players: 'Para cualquier juego', isReady: false },
+      { id: 'turns', title: 'Turnos', players: '2 a 10', isReady: false },
+    ]);
+  });
+});
+
 describe('order of the home screen', () => {
   it('opens with the games for one player, then the ones to share, then the tools', () => {
     assert.deepEqual(CATEGORIES.map(({ id }) => id), ['alone', 'together', 'tools']);

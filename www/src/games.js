@@ -34,6 +34,10 @@ export const CATEGORIES = [
   {
     id: 'tools',
     title: 'Herramientas',
-    games: [turnOn(upcoming('dice', 'Dados', 'Para cualquier juego'))],
+    games: [
+      turnOn(upcoming('dice', 'Dados', 'Para cualquier juego')),
+      upcoming('coin-flip', 'Cara o sello', 'Para cualquier juego'),
+      upcoming('turns', 'Turnos', '2 a 10'),
+    ],
   },
 ];
