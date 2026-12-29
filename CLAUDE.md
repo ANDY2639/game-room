@@ -2,14 +2,22 @@
 
 A collection of family games for one shared tablet, also installable on phones. Players are children aged 7 to 10. See README.md for the structure and how to add a game.
 
+## Roadmap
+
+1. Done: home screen by category, with Match-3, Ball Sort, Memoria, Escaleras y serpientes and the dice.
+2. Next: Parqués, with boards for 4 and 6. Design the missing screens first, then build it.
+3. Triqui, Damas and Cuatro en línea.
+4. Shared players and a ranking across all games.
+5. Capacitor and the GitHub Actions workflow that builds the APK for tablet and phone.
+
 ## Stack
 
 - HTML, CSS and JavaScript ES modules. No UI framework and no TypeScript.
-- Tailwind CSS 4 for the home screen and every new game. Source in `styles/app.css`, built to `www/styles/app.css` with `npm run build:css`. Commit the built file; never edit it by hand.
-- Match-3, Ball Sort, Memoria, Escaleras y serpientes and the dice keep their own styles. Do not move them to Tailwind.
+- Tailwind CSS 4 for the home screen and every new game. Source in `styles/app.css`, built to `www/styles/app.css` with `npm run build:css`. Commit the built file.
+- Match-3, Ball Sort, Memoria, Escaleras y serpientes and the dice keep their own styles.
 - Tests: `node:test` with jsdom.
 - App: Capacitor wraps `www/` into one APK for the whole collection. Not set up yet.
-- APK builds run in GitHub Actions, never on the owner's PC, which has few resources and no Android Studio. Pushing a tag publishes the APK as a release.
+- APK builds run in GitHub Actions. Pushing a tag publishes the APK as a release.
 
 ## Device features
 
@@ -19,13 +27,12 @@ A collection of family games for one shared tablet, also installable on phones. 
 
 ## Product rules
 
-- Everything works offline: no CDN, remote font or request to another site.
-- One tablet, one screen: players take turns, so never hide information from the player beside them.
+- Everything works offline.
+- One tablet, one screen: players take turns, with everything in view of everyone.
 - Tablet in landscape first (1280x800), then phones (390x844). Touch targets of at least 48px.
 - On-screen text in Spanish. Code, file names, comments, commits and docs in English.
-- Each game lives in `www/games/<id>/`, links back to the home screen and never depends on another game.
+- Each game lives in `www/games/<id>/`, links back to the home screen and stands on its own.
 - A game can appear in several categories: they are shortcuts to the same game, optionally to one of its modes.
-- Do not copy art, names or characters from commercial games.
 
 ## Way of working
 
@@ -34,4 +41,17 @@ A collection of family games for one shared tablet, also installable on phones. 
 - Keep dependencies few and on their latest stable version. Check the current docs before using a library's API.
 - Design before code: a new game gets its own page in the Game Room design, and the approved screens are exported to `docs/design/`.
 - Run `npm test` before every commit. `main` stays green.
-- Conventional commits, authored with the owner's git identity. No Claude attribution: no co-author trailer, no "Generated with" line, no session link.
+- Conventional commits, authored with the owner's git identity.
+
+## Never
+
+- Load anything from the network: no CDN, remote font, analytics or ads.
+- Add a UI framework, TypeScript or a runtime dependency without asking.
+- Edit `www/styles/app.css` by hand, or move the five original games to Tailwind.
+- Build the APK on the owner's PC: it has few resources and no Android Studio.
+- Make a game that needs hidden information, such as dominoes: everyone shares the same screen.
+- Add Tangram back: the owner dropped it.
+- Rename a game's storage keys: players would lose their progress.
+- Copy art, names or characters from commercial games.
+- Commit with failing tests, or commit secrets or signing keys.
+- Add Claude attribution to commits or pull requests: no co-author trailer, no "Generated with" line, no session link.
