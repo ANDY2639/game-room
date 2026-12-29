@@ -1,6 +1,10 @@
 # Game Room
 
-A collection of family games made to share one tablet. The home screen groups the games in rows by category; every game lives in its own folder, so one can change or break without touching the rest. Plain HTML, CSS and JavaScript, no network needed once loaded.
+A collection of family games made to share one tablet, with games to play alone and games to play together. The screens are in Spanish.
+
+Playable today: Match-3, Ball Sort, Memoria del arrecife, Escaleras y serpientes, and a dice roller. On the way: Parqués, Triqui, Damas and Cuatro en línea.
+
+Every game lives in its own folder, so one can change or break without touching the rest. It is all plain HTML, CSS and JavaScript, with nothing loaded from other sites.
 
 ## Run it
 
@@ -35,3 +39,7 @@ tests/
 4. Register it in `www/src/games.js` with `game(...)`. Use `upcoming(...)` while it is still on the way: it shows as "Pronto".
 
 `npm test` checks that every registered game follows these rules.
+
+## License
+
+[MIT](LICENSE). The fonts in `www/fonts` keep their own open licences, included in `www/fonts/licenses`.
