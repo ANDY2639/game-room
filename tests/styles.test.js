@@ -10,7 +10,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const published = join(ROOT, 'www/styles/app.css');
 
 describe('Tailwind styles', () => {
-  it('are built from the current classes: run "npm run build:css" if this fails', () => {
+  it('are built from the current classes: run "pnpm build:css" if this fails', () => {
     const folder = mkdtempSync(join(tmpdir(), 'game-room-'));
     const fresh = join(folder, 'app.css');
     try {

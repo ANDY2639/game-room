@@ -13,9 +13,10 @@ A collection of family games for one shared tablet, also installable on phones. 
 ## Stack
 
 - HTML, CSS and JavaScript ES modules. No UI framework and no TypeScript.
-- Tailwind CSS 4 for the home screen and every new game. Source in `styles/app.css`, built to `www/styles/app.css` with `npm run build:css`. Commit the built file.
+- Tailwind CSS 4 for the home screen and every new game. Source in `styles/app.css`, built to `www/styles/app.css` with `pnpm build:css`. Commit the built file.
 - Match-3, Ball Sort, Memoria, Escaleras y serpientes and the dice keep their own styles.
 - Tests: `node:test` with jsdom.
+- pnpm is the package manager, pinned in `packageManager`.
 - App: Capacitor wraps `www/` into one APK for the whole collection. Not set up yet.
 - APK builds run in GitHub Actions. Pushing a tag publishes the APK as a release.
 
@@ -48,13 +49,14 @@ A collection of family games for one shared tablet, also installable on phones. 
 - TDD, always: write the failing test, see it fail, write the code. Tests check behaviour, not implementation.
 - Clean code: small functions, clear names, no duplication, no dead code. Rules stay separate from the screen.
 - Keep dependencies few and on their latest stable version. Check the current docs before using a library's API.
-- Run `npm test` before every commit. `main` stays green.
+- Run `pnpm test` before every commit. `main` stays green.
 - Conventional commits, authored with the owner's git identity.
 
 ## Never
 
 - Load anything from the network: no CDN, remote font, analytics or ads.
 - Add a UI framework, TypeScript or a runtime dependency without asking.
+- Use npm or yarn, or commit their lockfiles.
 - Edit `www/styles/app.css` by hand, or move the five original games to Tailwind.
 - Build the APK on the owner's PC: it has few resources and no Android Studio.
 - Make a game that needs hidden information, such as dominoes: everyone shares the same screen.

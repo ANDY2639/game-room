@@ -8,13 +8,13 @@ Every game lives in its own folder, so one can change or break without touching 
 
 ## Run it
 
-Needs Node.js 22 or newer.
+Needs Node.js 22 or newer and [pnpm](https://pnpm.io/installation).
 
 ```bash
-npm install   # for the tests and Tailwind
-npm start     # http://localhost:8080, plus the address to open from the tablet on the same Wi-Fi
-npm test
-npm run build:css   # after changing any Tailwind class or styles/app.css
+pnpm install   # for the tests and Tailwind
+pnpm start     # http://localhost:8080, plus the address to open from the tablet on the same Wi-Fi
+pnpm test
+pnpm build:css   # after changing any Tailwind class or styles/app.css
 ```
 
 ## Structure
@@ -43,7 +43,7 @@ tests/
 
 New games use Tailwind through `../../styles/app.css`. Match-3, Ball Sort, Memoria, Escaleras y serpientes and the dice came with their own styles and keep them.
 
-`npm test` checks that every registered game follows these rules.
+`pnpm test` checks that every registered game follows these rules.
 
 ## License
 
