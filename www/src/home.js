@@ -18,13 +18,12 @@ function element(document, tag, { className, text, ...attributes } = {}, childre
   return node;
 }
 
-function createCard(document, { title, players, path, cover }) {
-  const isReady = Boolean(path);
+function createCard(document, { title, players, path, cover, isReady }) {
   const children = [
-    element(document, 'img', { className: `aspect-336/206 w-full object-cover ${isReady ? '' : 'opacity-45'}`, src: cover, alt: '', draggable: 'false' }),
+    element(document, 'img', { className: 'aspect-336/206 w-full object-cover', src: cover, alt: '', draggable: 'false' }),
     element(document, 'span', { className: 'flex min-h-13 items-center justify-between gap-2.5 px-4 py-1.5' }, [
-      element(document, 'span', { className: `font-display text-2xl leading-[1.1] font-normal ${isReady ? '' : 'text-soft'}`, text: title, 'data-title': '' }),
-      element(document, 'span', { className: `whitespace-nowrap ${isReady ? 'text-soft' : 'bg-soft px-2.5 py-0.5 text-tile'}`, text: isReady ? players : 'Pronto', 'data-players': '' }),
+      element(document, 'span', { className: 'font-display text-2xl leading-[1.1] font-normal', text: title, 'data-title': '' }),
+      element(document, 'span', { className: `whitespace-nowrap ${isReady ? 'text-soft' : 'bg-mango px-2.5 py-0.5 text-ink'}`, text: isReady ? players : 'Pronto', 'data-players': '' }),
     ]),
   ];
   return isReady

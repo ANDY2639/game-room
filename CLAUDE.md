@@ -4,17 +4,23 @@ A collection of family games for one shared tablet, also installable on phones. 
 
 ## Roadmap
 
-1. Done: home screen by category, with Match-3, Ball Sort, Memoria, Escaleras y serpientes and the dice.
-2. Next: Parqués, with boards for 4 and 6. Design the missing screens first, then build it.
-3. Triqui, Damas and Cuatro en línea.
+1. Now: the home screen, with every category and card. All games show as "Pronto" and none can be opened.
+2. Next: the tools row, starting with the 3D dice simulator:
+   - The tray takes most of the screen, with room left for the controls.
+   - The dice come in from one side, as if thrown by hand, roll and bounce across the tray, and come to rest near the centre with their numbers clearly readable.
+   - It replaces the current dice page in `www/games/dice/`, whose features are the starting point: several dice, D4 to D100, total and history.
+3. Turn the games on one by one, each approved by the owner. Match-3, Ball Sort, Memoria and Escaleras y serpientes are already in `www/games/`; Parqués, Triqui, Damas and Cuatro en línea are still to be designed and built, Parqués first.
 4. Shared players and a ranking across all games.
-5. Capacitor and the GitHub Actions workflow that builds the APK for tablet and phone.
+5. Last, for the release: Capacitor and the GitHub Actions workflow that builds the APK for tablet and phone. Until then everything is tried in the browser with `pnpm dev`.
+
+A game is on when its entry in `www/src/games.js` has `isReady: true`. Never turn one on without asking.
 
 ## Stack
 
 - HTML, CSS and JavaScript ES modules. No UI framework and no TypeScript.
 - Tailwind CSS 4 for the home screen and every new game. Source in `styles/app.css`, built to `www/styles/app.css` with `pnpm build:css`. Commit the built file.
 - Match-3, Ball Sort, Memoria, Escaleras y serpientes and the dice keep their own styles.
+- `pnpm dev` serves `www/` with live reload and rebuilds Tailwind on every save. It is our own small server in `scripts/`, with no dependency; published files never contain the reload client.
 - Tests: `node:test` with jsdom.
 - pnpm is the package manager, pinned in `packageManager`.
 - App: Capacitor wraps `www/` into one APK for the whole collection. Not set up yet.

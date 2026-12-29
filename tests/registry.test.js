@@ -34,8 +34,8 @@ describe('games registry', () => {
     }
   });
 
-  it('points playable games to an existing page', () => {
-    for (const { id, path } of entries.filter((entry) => entry.path)) {
+  it('points ready games to an existing page', () => {
+    for (const { id, path } of entries.filter((entry) => entry.isReady)) {
       const [page] = path.split('#');
       assert.equal(page, `games/${id}/index.html`);
       assert.ok(existsSync(inWww(page)), id);

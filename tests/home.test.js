@@ -3,8 +3,8 @@ import { beforeEach, describe, it } from 'node:test';
 import { JSDOM } from 'jsdom';
 import { renderCategories } from '../www/src/home.js';
 
-const ready = { id: 'chess', title: 'Ajedrez', players: '2', path: 'games/chess/index.html', cover: 'covers/chess.svg' };
-const upcoming = { id: 'go', title: 'Go <b>', players: '2', path: null, cover: 'covers/go.svg' };
+const ready = { id: 'chess', title: 'Ajedrez', players: '2', path: 'games/chess/index.html', cover: 'covers/chess.svg', isReady: true };
+const upcoming = { id: 'go', title: 'Go <b>', players: '2', path: 'games/go/index.html', cover: 'covers/go.svg', isReady: false };
 const categories = [
   { id: 'together', title: 'Para jugar juntos', games: [ready, upcoming] },
   { id: 'alone', title: 'Para jugar solo', games: [ready] },
@@ -32,7 +32,7 @@ describe('home screen', () => {
     assert.equal(card.querySelector('img').getAttribute('src'), ready.cover);
   });
 
-  it('shows a game that is not built yet as "Pronto", without a link', () => {
+  it('shows a game that is not ready as "Pronto", without a link', () => {
     const card = root.querySelector('[data-upcoming]');
     assert.equal(card.closest('a'), null);
     assert.equal(card.querySelector('[data-players]').textContent, 'Pronto');

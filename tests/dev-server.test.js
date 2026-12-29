@@ -1,27 +1,90 @@
 import assert from 'node:assert/strict';
-import { createServer, request } from 'node:http';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { request } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { serveFile } from '../scripts/dev-server.js';
+import { createDevServer } from '../scripts/dev-server.js';
+import { reloadKind } from '../scripts/live-reload.js';
 
 describe('dev server', () => {
-  const server = createServer(serveFile);
-  before(() => new Promise((done) => server.listen(0, '127.0.0.1', done)));
-  after(() => server.close());
+  let folder, server, builds;
+
+  before(async () => {
+    folder = await mkdtemp(join(tmpdir(), 'game-room-'));
+    await mkdir(join(folder, 'www/styles'), { recursive: true });
+    await Promise.all([
+      writeFile(join(folder, 'secret.json'), '{}'),
+      writeFile(join(folder, 'www/index.html'), '<html><body><h1>Sala</h1></body></html>'),
+      writeFile(join(folder, 'www/main.js'), 'export {};'),
+      writeFile(join(folder, 'www/cover.svg'), '<svg/>'),
+      writeFile(join(folder, 'www/styles/app.css'), 'a{}'),
+    ]);
+    builds = 0;
+    server = createDevServer({ publicFolder: join(folder, 'www'), watchedFolders: [join(folder, 'www')], buildStyles: async () => { builds += 1; } });
+    await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  });
+  after(async () => {
+    server.close();
+    server.closeAllConnections();
+    await rm(folder, { recursive: true });
+  });
 
   // node:http sends the path as written; fetch would clean the ".." first.
   const get = (path) => new Promise((done, fail) => {
     request({ port: server.address().port, host: '127.0.0.1', path }, (response) => {
-      response.resume();
-      done({ status: response.statusCode, type: response.headers['content-type'] });
+      let body = '';
+      response.setEncoding('utf8').on('data', (chunk) => { body += chunk; }).on('end', () => done({ status: response.statusCode, type: response.headers['content-type'], body }));
     }).on('error', fail).end();
   });
+  const nextEvent = async (change) => {
+    const response = await fetch(`http://127.0.0.1:${server.address().port}/live-reload`);
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    await reader.read(); // The greeting: from here on, changes are heard.
+    await change();
+    const { value } = await reader.read();
+    await reader.cancel();
+    return value.match(/^data: (.+)$/m)[1];
+  };
 
-  it('opens the home screen at the root', async () => assert.deepEqual(await get('/'), { status: 200, type: 'text/html; charset=utf-8' }));
-  it('serves scripts as modules expect', async () => assert.match((await get('/src/games.js')).type, /^text\/javascript/));
-  it('serves covers as images', async () => assert.equal((await get('/covers/dice.svg')).type, 'image/svg+xml'));
-  it('answers 404 for what does not exist', async () => assert.equal((await get('/nope.html')).status, 404));
-  it('answers 404 for a malformed address', async () => assert.equal((await get('/%E0%A4%A')).status, 404));
+  it('opens the home screen at the root', async () => {
+    const { status, type, body } = await get('/');
+    assert.deepEqual([status, type], [200, 'text/html; charset=utf-8']);
+    assert.match(body, /<h1>Sala<\/h1>/);
+  });
+
+  it('serves each file with the type the browser expects', async () => {
+    assert.match((await get('/main.js')).type, /^text\/javascript/);
+    assert.equal((await get('/cover.svg')).type, 'image/svg+xml');
+  });
+
+  it('answers 404 for what does not exist or is malformed', async () => {
+    for (const path of ['/nope.html', '/%E0%A4%A']) assert.equal((await get(path)).status, 404, path);
+  });
+
   it('never leaves the public folder', async () => {
-    for (const path of ['/../package.json', '/%2e%2e/package.json', '/..%2fpackage.json']) assert.equal((await get(path)).status, 404, path);
+    for (const path of ['/../secret.json', '/%2e%2e/secret.json', '/..%2fsecret.json']) assert.equal((await get(path)).status, 404, path);
+  });
+
+  it('adds the reload client to pages only', async () => {
+    assert.match((await get('/')).body, /EventSource\('\/live-reload'\)/);
+    assert.doesNotMatch((await get('/main.js')).body, /EventSource/);
+  });
+
+  it('rebuilds the styles and reloads the page when code changes', async () => {
+    const before = builds;
+    assert.equal(await nextEvent(() => writeFile(join(folder, 'www/main.js'), 'export const changed = true;')), 'page');
+    assert.equal(builds, before + 1);
+  });
+
+  it('swaps the styles without reloading when only they change', async () => {
+    assert.equal(await nextEvent(() => writeFile(join(folder, 'www/styles/app.css'), 'b{}')), 'styles');
+  });
+});
+
+describe('reloadKind', () => {
+  it('reloads the page unless every change is a stylesheet', () => {
+    assert.equal(reloadKind(['a.css', 'b/c.css']), 'styles');
+    assert.equal(reloadKind(['a.css', 'home.js']), 'page');
   });
 });

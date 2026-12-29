@@ -1,17 +1,16 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
-import { CATEGORIES } from '../www/src/games.js';
 
 const WWW = fileURLToPath(new URL('../www/', import.meta.url));
-const pages = CATEGORIES.flatMap(({ games }) => games).filter(({ path }) => path).map(({ path }) => path.split('#')[0]);
-const playable = [...new Set(pages)];
+// Every game in the folder, whether the home screen already offers it or not.
+const pages = readdirSync(resolve(WWW, 'games')).map((id) => `games/${id}/index.html`);
 const count = (html, pattern) => (html.match(pattern) ?? []).length;
 
-for (const path of playable) {
+for (const path of pages) {
   describe(path, () => {
     const file = resolve(WWW, path);
     const html = readFileSync(file, 'utf8');

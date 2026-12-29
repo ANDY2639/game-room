@@ -2,7 +2,7 @@
 
 A collection of family games made to share one tablet, with games to play alone and games to play together. The screens are in Spanish.
 
-Playable today: Match-3, Ball Sort, Memoria del arrecife, Escaleras y serpientes, and a dice roller. On the way: Parqués, Triqui, Damas and Cuatro en línea.
+Work in progress: the home screen comes first, so every game shows as "Pronto" for now. Match-3, Ball Sort, Memoria del arrecife, Escaleras y serpientes and a dice roller are already in the repository. Parqués, Triqui, Damas and Cuatro en línea come next.
 
 Every game lives in its own folder, so one can change or break without touching the rest. It is all plain HTML and JavaScript with Tailwind CSS, and nothing is loaded from other sites.
 
@@ -12,10 +12,12 @@ Needs Node.js 22 or newer and [pnpm](https://pnpm.io/installation).
 
 ```bash
 pnpm install   # for the tests and Tailwind
-pnpm start     # http://localhost:8080, plus the address to open from the tablet on the same Wi-Fi
+pnpm dev       # http://localhost:8080, plus the address to open from the tablet on the same Wi-Fi
 pnpm test
-pnpm build:css   # after changing any Tailwind class or styles/app.css
+pnpm build:css # builds the Tailwind styles once; pnpm dev already does it on every save
 ```
+
+With `pnpm dev`, saving a file updates every open browser, the tablet included. Style changes appear without reloading the page.
 
 ## Structure
 
@@ -39,11 +41,11 @@ tests/
 1. Write its tests first.
 2. Create `www/games/<id>/index.html`. Link `../../fonts/fonts.css`, `../../shared/base.css` and `../../shared/back-home.css`, and add the `back-home` link; copy them from any other game.
 3. Add `www/covers/<id>.svg`, about 336 by 206.
-4. Register it in `www/src/games.js` with `game(...)`. Use `upcoming(...)` while it is still on the way: it shows as "Pronto".
+4. Register it in `www/src/games.js`. While `isReady` is false it shows as "Pronto" and cannot be opened.
 
 New games use Tailwind through `../../styles/app.css`. Match-3, Ball Sort, Memoria, Escaleras y serpientes and the dice came with their own styles and keep them.
 
-`pnpm test` checks that every registered game follows these rules.
+`pnpm test` checks that every game in the folder follows these rules.
 
 ## License
 
