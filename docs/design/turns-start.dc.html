@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Turnos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#fff6e0}a:hover{color:#ffc145}
+a:focus-visible,button:focus-visible{outline:4px solid #fff6e0;outline-offset:3px}
+@media (prefers-reduced-motion: no-preference){
+.flood{animation:flood .55s cubic-bezier(.2,.7,.3,1) both}
+.label{animation:pop .45s .35s cubic-bezier(.3,1.6,.5,1) both}
+}
+@keyframes flood{from{transform:scale(0)}}
+@keyframes pop{from{transform:scale(0)}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; padding: 24px 32px 32px; background: #0c3b30; color: #fff6e0; font-family: Nunito, sans-serif; font-weight: 700; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 60px 662px; gap: 22px; overflow: hidden"><header style="display: flex; align-items: center; gap: 16px"><a href="home.dc.html" aria-label="Volver a la sala" style="flex: none; width: 60px; height: 60px; background: #145443; display: grid; place-items: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M13 4l-8 8 8 8M5 12h15"></path></svg></a><h1 style="margin: 0; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 46px; line-height: 1; white-space: nowrap">Turnos</h1><div role="group" aria-label="Modalidad" style="display: grid; grid-template-columns: auto auto; gap: 4px"><button type="button" onClick="{{ pickFirst }}" style="height: 60px; padding: 0 22px; border: 0; background: {{ firstTab }}; color: {{ firstInk }}; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 24px; cursor: pointer; white-space: nowrap">¿Quién empieza?</button><button type="button" onClick="{{ pickOrder }}" style="height: 60px; padding: 0 22px; border: 0; background: {{ orderTab }}; color: {{ orderInk }}; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 24px; cursor: pointer; white-space: nowrap">Orden de turnos</button></div><div aria-live="polite" style="flex: 1; text-align: right; font-size: 21px; color: #bcd8c6">{{ status }}</div><button type="button" aria-label="{{ muteLabel }}" onClick="{{ toggleMute }}" style="flex: none; width: 60px; height: 60px; padding: 0; border: 0; background: #145443; color: #fff6e0; font-family: Nunito, sans-serif; font-weight: 800; cursor: pointer; display: grid; place-items: center"><sc-if value="{{ isLoud }}" hint-placeholder-val="{{ true }}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9c1.400 1.800 1.400 4.200 0 6M20 6.500c2.700 3.300 2.700 7.700 0 11"></path></svg></sc-if><sc-if value="{{ isMuted }}" hint-placeholder-val="{{ false }}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9.500l5 5M22 9.500l-5 5"></path></svg></sc-if></button></header>
+<div ref="{{ padRef }}" role="application" aria-label="Zona para poner los dedos" onPointerDown="{{ placeFinger }}" onPointerMove="{{ moveFinger }}" onPointerUp="{{ liftFinger }}" onPointerCancel="{{ liftFinger }}" style="position: relative; width: 1216px; height: 662px; background: #052019; box-shadow: 0 0 0 4px #145443; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer">
+<sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ true }}"><svg width="1216" height="662" viewBox="0 0 1216 662" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none"><circle cx="170.2" cy="158.9" r="69" fill="none" stroke="#2f7a63" stroke-width="5" stroke-dasharray="4 13" stroke-linecap="round"></circle><circle cx="170.2" cy="158.9" r="37.5" fill="#0e4033"></circle><circle cx="462.1" cy="86.1" r="69" fill="none" stroke="#2f7a63" stroke-width="5" stroke-dasharray="4 13" stroke-linecap="round"></circle><circle cx="462.1" cy="86.1" r="37.5" fill="#0e4033"></circle><circle cx="851.2" cy="105.9" r="69" fill="none" stroke="#2f7a63" stroke-width="5" stroke-dasharray="4 13" stroke-linecap="round"></circle><circle cx="851.2" cy="105.9" r="37.5" fill="#0e4033"></circle><circle cx="1070.1" cy="278" r="69" fill="none" stroke="#2f7a63" stroke-width="5" stroke-dasharray="4 13" stroke-linecap="round"></circle><circle cx="1070.1" cy="278" r="37.5" fill="#0e4033"></circle><circle cx="972.8" cy="542.8" r="69" fill="none" stroke="#2f7a63" stroke-width="5" stroke-dasharray="4 13" stroke-linecap="round"></circle><circle cx="972.8" cy="542.8" r="37.5" fill="#0e4033"></circle><circle cx="608" cy="582.6" r="69" fill="none" stroke="#2f7a63" stroke-width="5" stroke-dasharray="4 13" stroke-linecap="round"></circle><circle cx="608" cy="582.6" r="37.5" fill="#0e4033"></circle><circle cx="243.2" cy="529.6" r="69" fill="none" stroke="#2f7a63" stroke-width="5" stroke-dasharray="4 13" stroke-linecap="round"></circle><circle cx="243.2" cy="529.6" r="37.5" fill="#0e4033"></circle></svg><span style="position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 58px; line-height: 1.05; color: #fff6e0; top: 343px">Pongan un dedo cada uno</span><span aria-hidden="true" style="position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 58px; line-height: 1.05; color: #fff6e0; bottom: 343px; transform: rotate(180deg)">Pongan un dedo cada uno</span></sc-if>
+<sc-if value="{{ isAlone }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 58px; line-height: 1.05; color: #fff6e0; top: 343px">Falta alguien más</span><span aria-hidden="true" style="position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 58px; line-height: 1.05; color: #fff6e0; bottom: 343px; transform: rotate(180deg)">Falta alguien más</span></sc-if>
+<sc-if value="{{ isCounting }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 538px; top: 261px; width: 140px; height: 140px; border-radius: 50%; background: #fff6e0; color: #21160c; display: grid; place-items: center; pointer-events: none; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 86.8px; line-height: 1">{{ count }}</span></sc-if>
+<sc-for list="{{ fingers }}" as="finger" hint-placeholder-count="0"><span style="position: absolute; left: {{ finger.left }}px; top: {{ finger.top }}px; width: 150px; height: 150px; pointer-events: none; opacity: {{ finger.opacity }}; transform: scale({{ finger.scale }}); transition: transform .09s, opacity .09s"><span style="position: absolute; inset: 0; border-radius: 50%; border: 11.2px solid {{ finger.color }}; box-sizing: border-box; box-shadow: 0 0 {{ finger.blur }}px {{ finger.spread }}px {{ finger.color }}"></span><span style="position: absolute; inset: 24px; border-radius: 50%; background: {{ finger.core }}"></span><sc-if value="{{ finger.isPlaced }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; inset: 0; display: grid; place-items: center; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 78px; line-height: 1; color: #21160c; transform: rotate({{ finger.turn }}deg)">{{ finger.place }}</span></sc-if></span></sc-for>
+<sc-if value="{{ isChosen }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; inset: 0; overflow: hidden; pointer-events: none"><span class="flood" style="position: absolute; left: {{ winnerX }}px; top: {{ winnerY }}px; width: 0; height: 0"><span style="position: absolute; left: -1600px; top: -1600px; width: 3200px; height: 3200px; border-radius: 50%; background: {{ winnerColor }}"></span><svg width="3200" height="3200" viewBox="-1600 -1600 3200 3200" aria-hidden="true" style="position: absolute; left: -1600px; top: -1600px"><path d="M0 0L1593.5 -143.8L1593.5 143.8z" fill="#ffffff" opacity=".22"></path><path d="M0 0L1527.3 477L1417.2 742.7z" fill="#ffffff" opacity=".22"></path><path d="M0 0L1228.5 1025.1L1025.1 1228.5z" fill="#ffffff" opacity=".22"></path><path d="M0 0L742.7 1417.2L477 1527.3z" fill="#ffffff" opacity=".22"></path><path d="M0 0L143.8 1593.5L-143.8 1593.5z" fill="#ffffff" opacity=".22"></path><path d="M0 0L-477 1527.3L-742.7 1417.2z" fill="#ffffff" opacity=".22"></path><path d="M0 0L-1025.1 1228.5L-1228.5 1025.1z" fill="#ffffff" opacity=".22"></path><path d="M0 0L-1417.2 742.7L-1527.3 477z" fill="#ffffff" opacity=".22"></path><path d="M0 0L-1593.5 143.8L-1593.5 -143.8z" fill="#ffffff" opacity=".22"></path><path d="M0 0L-1527.3 -477L-1417.2 -742.7z" fill="#ffffff" opacity=".22"></path><path d="M0 0L-1228.5 -1025.1L-1025.1 -1228.5z" fill="#ffffff" opacity=".22"></path><path d="M0 0L-742.7 -1417.2L-477 -1527.3z" fill="#ffffff" opacity=".22"></path><path d="M0 0L-143.8 -1593.5L143.8 -1593.5z" fill="#ffffff" opacity=".22"></path><path d="M0 0L477 -1527.3L742.7 -1417.2z" fill="#ffffff" opacity=".22"></path><path d="M0 0L1025.1 -1228.5L1228.5 -1025.1z" fill="#ffffff" opacity=".22"></path><path d="M0 0L1417.2 -742.7L1527.3 -477z" fill="#ffffff" opacity=".22"></path><circle r="123" fill="none" stroke="#21160c" stroke-width="7.5"></circle><circle r="99" fill="#fff6e0" stroke="#21160c" stroke-width="7.5"></circle><path d="M0 -54L14.1 -19.4L51.4 -16.7L22.8 7.4L31.7 43.7L0 24L-31.7 43.7L-22.8 7.4L-51.4 -16.7L-14.1 -19.4z" fill="#21160c"></path></svg></span><span style="position: absolute; left: {{ labelX }}px; top: {{ labelY }}px; width: 0; height: 0; transform: rotate({{ turn }}deg)"><span class="label" style="position: absolute; left: -260px; width: 520px; top: -44.4px; text-align: center; white-space: nowrap; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 74px; line-height: 1.2; color: #21160c">¡Tú empiezas!</span></span></span><button type="button" onClick="{{ restart }}" onPointerDown="{{ stop }}" style="position: absolute; left: {{ againX }}px; bottom: 20px; width: 150px; height: 60px; padding: 0; border: 0; background: #21160c; color: #fff6e0; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 26px; cursor: pointer">Otra vez</button></sc-if>
+<sc-if value="{{ isOrdered }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ restart }}" onPointerDown="{{ stop }}" style="position: absolute; box-shadow: 0 0 0 6px #052019; left: 523px; top: 299px; width: 170px; height: 64px; padding: 0; border: 0; background: #ffc145; color: #21160c; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 28px; cursor: pointer">Otra vez</button></sc-if>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+const PAD_WIDTH = 1216;
+const PAD_HEIGHT = 662;
+const MARKER = 150;
+const LABEL_WIDTH = 520;
+const COUNTDOWN_STEP_MS = 800;
+const COLORS = ['#ffc145', '#ff4d5e', '#3aa0ff', '#35d39a', '#ff7dc4', '#a970ff', '#ff8a3d', '#c4ec3f', '#fff6e0', '#4fe0ee'];
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { phase: 'waiting', fingers: [], count: 3, litId: null, mode: 'first', order: [], isMuted: false };
+this.timers = []; this.pad = null; this.nextMouseId = -1;
+}
+componentWillUnmount() { this.clearTimers(); if (this.audio) this.audio.close(); }
+clearTimers() { this.timers.forEach(clearTimeout); this.timers = []; }
+after(delay, action) { this.timers.push(setTimeout(action, delay)); }
+note(pitch, length, volume, delay = 0, shape = 'triangle') {
+if (this.state.isMuted) return;
+try {
+this.audio = this.audio || new (window.AudioContext || window.webkitAudioContext)();
+this.audio.resume();
+const at = this.audio.currentTime + 0.01 + delay; const tone = this.audio.createOscillator(); const gain = this.audio.createGain();
+tone.type = shape; tone.frequency.value = pitch;
+gain.gain.setValueAtTime(0.0001, at); gain.gain.exponentialRampToValueAtTime(volume, at + 0.012); gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+tone.connect(gain).connect(this.audio.destination); tone.start(at); tone.stop(at + length + 0.02);
+} catch (error) { /* sin sonido */ }
+}
+locate(event) {
+const box = this.pad.getBoundingClientRect();
+const inside = (value, limit) => Math.min(limit - MARKER / 2, Math.max(MARKER / 2, value));
+return { x: Math.round(inside((event.clientX - box.left) / box.width * PAD_WIDTH, PAD_WIDTH)), y: Math.round(inside((event.clientY - box.top) / box.height * PAD_HEIGHT, PAD_HEIGHT)) };
+}
+restart() { this.clearTimers(); this.setState({ phase: 'waiting', fingers: [], litId: null, order: [] }); }
+changeMode(mode) { this.restart(); this.setState({ mode }); }
+isFinished() { return ['chosen', 'ordered'].includes(this.state.phase); }
+placeFinger(event) {
+event.preventDefault();
+const { phase, fingers } = this.state;
+if (phase === 'choosing' || (this.isFinished() && this.isResting)) return;
+const present = this.isFinished() ? [] : fingers;
+const spot = this.locate(event); const isMouse = event.pointerType === 'mouse';
+const touched = isMouse && present.find(({ x, y }) => Math.hypot(x - spot.x, y - spot.y) < MARKER / 2);
+if (touched) { this.changeFingers(present.filter(({ id }) => id !== touched.id)); return; }
+if (present.length === COLORS.length) return;
+const id = isMouse ? this.nextMouseId-- : event.pointerId;
+const color = COLORS.find((candidate) => present.every((finger) => finger.color !== candidate));
+this.note(330 * 2 ** (present.length * 2 / 12), 0.25, 0.16);
+this.changeFingers([...present, { id, color, ...spot }]);
+}
+moveFinger(event) {
+if (event.pointerType === 'mouse' || !['waiting', 'counting'].includes(this.state.phase)) return;
+const spot = this.locate(event);
+this.setState(({ fingers }) => ({ fingers: fingers.map((finger) => (finger.id === event.pointerId ? { ...finger, ...spot } : finger)) }));
+}
+liftFinger(event) {
+const { phase, fingers } = this.state;
+if (event.pointerType === 'mouse' || !['waiting', 'counting'].includes(phase)) return;
+this.changeFingers(fingers.filter(({ id }) => id !== event.pointerId));
+}
+changeFingers(fingers) {
+this.clearTimers();
+const canStart = fingers.length > 1;
+this.setState({ fingers, litId: null, order: [], count: 3, phase: canStart ? 'counting' : 'waiting' });
+if (!canStart) return;
+[3, 2, 1].forEach((count, index) => this.after(500 + index * COUNTDOWN_STEP_MS, () => { this.setState({ count }); this.note(440, 0.12, 0.12); }));
+this.after(500 + 3 * COUNTDOWN_STEP_MS, () => this.choose());
+}
+choose() {
+this.setState({ phase: 'choosing', litId: null, order: [] });
+if (this.state.mode === 'order') this.numberNext([]);
+else this.jumpAmong(this.state.fingers, 16, (winner) => this.celebrate(winner));
+}
+jumpAmong(candidates, wantedJumps, land) {
+const pick = (options) => options[Math.floor(Math.random() * options.length)];
+const landing = pick(candidates); const jumps = [landing];
+const isShort = candidates.length === 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+while (jumps.length < (isShort ? 1 : wantedJumps)) jumps.unshift(pick(candidates.filter(({ id }) => id !== jumps[0].id)));
+let delay = 0;
+jumps.forEach((finger, index) => {
+this.after(delay, () => { this.setState({ litId: finger.id }); this.note(520 + index * 22, 0.09, 0.14, 0, 'square'); });
+delay += 80 + 330 * (index / jumps.length) ** 2.4;
+});
+this.after(delay + 250, () => land(landing));
+}
+numberNext(order) {
+const waiting = this.state.fingers.filter(({ id }) => !order.includes(id));
+if (waiting.length === 0) { this.finishOrder(); return; }
+this.jumpAmong(waiting, order.length === 0 ? 12 : 7, ({ id }) => {
+const nextOrder = [...order, id];
+this.setState({ order: nextOrder, litId: null });
+[0, 7].forEach((step, index) => this.note(440 * 2 ** ((nextOrder.length * 2 + step) / 12), 0.22, 0.17, index * 0.09));
+this.after(450, () => this.numberNext(nextOrder));
+});
+}
+finishOrder() {
+this.rest();
+this.setState({ phase: 'ordered', litId: null });
+[523, 659, 784, 1047].forEach((pitch, index) => this.note(pitch, index === 3 ? 0.6 : 0.2, 0.18, index * 0.12));
+}
+rest() { this.isResting = true; this.after(1200, () => { this.isResting = false; }); }
+celebrate(winner) {
+this.rest();
+this.setState({ phase: 'chosen', litId: winner.id });
+[523, 659, 784, 1047].forEach((pitch, index) => this.note(pitch, index === 3 ? 0.6 : 0.2, 0.18, index * 0.12));
+}
+describe(finger) {
+const { phase, litId, order } = this.state;
+const place = order.indexOf(finger.id) + 1; const isPlaced = place > 0;
+const isLit = finger.id === litId; const isDimmed = phase === 'choosing' && !isLit && !isPlaced;
+return { ...finger, isPlaced, place, turn: this.facing(finger), left: finger.x - MARKER / 2, top: finger.y - MARKER / 2, scale: isLit ? 1.22 : isPlaced ? 1.1 : isDimmed ? 0.86 : 1, opacity: isDimmed ? 0.32 : 1, spread: isLit ? 34 : 6, blur: isLit ? 110 : 46, core: isLit ? '#ffffff' : isPlaced ? '#fff6e0' : finger.color };
+}
+facing({ x, y }) {
+const side = Math.min(x, PAD_WIDTH - x); const depth = Math.min(y, PAD_HEIGHT - y);
+if (side < depth * 0.7) return x < PAD_WIDTH / 2 ? 90 : -90;
+return y < PAD_HEIGHT / 2 ? 180 : 0;
+}
+placeLabel({ x, y }) {
+const reach = MARKER * 1.3; const side = Math.min(x, PAD_WIDTH - x); const depth = Math.min(y, PAD_HEIGHT - y);
+const keep = (value, limit) => Math.min(limit - LABEL_WIDTH / 2, Math.max(LABEL_WIDTH / 2, value));
+if (side < depth * 0.7 && PAD_HEIGHT > LABEL_WIDTH && PAD_WIDTH > LABEL_WIDTH * 1.5) return x < PAD_WIDTH / 2 ? { labelX: x + reach, labelY: keep(y, PAD_HEIGHT), turn: 90 } : { labelX: x - reach, labelY: keep(y, PAD_HEIGHT), turn: -90 };
+return y < PAD_HEIGHT / 2 ? { labelX: keep(x, PAD_WIDTH), labelY: y + reach, turn: 180 } : { labelX: keep(x, PAD_WIDTH), labelY: y - reach, turn: 0 };
+}
+renderVals() {
+const { phase, fingers, count, litId, isMuted, mode, order } = this.state;
+const isOrder = mode === 'order'; const tab = (isActive) => (isActive ? '#ffc145' : '#145443'); const ink = (isActive) => (isActive ? '#21160c' : '#fff6e0');
+const isChosen = phase === 'chosen'; const winner = fingers.find(({ id }) => id === litId);
+const label = isChosen && winner ? this.placeLabel(winner) : { labelX: 0, labelY: 0, turn: 0 };
+return {
+padRef: (element) => { this.pad = element; },
+placeFinger: (event) => this.placeFinger(event), moveFinger: (event) => this.moveFinger(event), liftFinger: (event) => this.liftFinger(event),
+restart: () => this.restart(), stop: (event) => event.stopPropagation(), toggleMute: () => this.setState({ isMuted: !isMuted }),
+muteLabel: isMuted ? 'Activar el sonido' : 'Silenciar', isMuted, isLoud: !isMuted,
+fingers: isChosen ? [] : fingers.map((finger) => this.describe(finger)),
+isEmpty: phase === 'waiting' && fingers.length === 0, isAlone: phase === 'waiting' && fingers.length === 1,
+isCounting: phase === 'counting', isChoosing: phase === 'choosing', isChosen, count,
+status: { waiting: fingers.length ? 'Falta alguien más' : 'De 2 a 10 personas', counting: `${fingers.length} dedos, no los levanten`, choosing: isOrder ? `Escogiendo el turno ${Math.min(order.length + 1, fingers.length)}…` : 'Escogiendo…', chosen: '¡Ya hay quien empiece!', ordered: '¡Ese es el orden!' }[phase],
+isOrdered: phase === 'ordered', isOrder, isFirst: !isOrder, pickFirst: () => this.changeMode('first'), pickOrder: () => this.changeMode('order'),
+firstTab: tab(!isOrder), orderTab: tab(isOrder), firstInk: ink(!isOrder), orderInk: ink(isOrder),
+winnerColor: winner ? winner.color : '#ffc145', winnerX: winner ? winner.x : 0, winnerY: winner ? winner.y : 0, againX: winner && winner.x > PAD_WIDTH * 0.55 ? 20 : PAD_WIDTH - 170, ...label,
+};
+}
+}
+</script>
+</body>
+</html>

@@ -5,7 +5,9 @@ A collection of family games for one shared tablet, also installable on phones. 
 ## Roadmap
 
 1. Done and approved: the home screen, with every category and card. Games not turned on show as "Pronto" and cannot be opened.
-2. Now: the tools row, starting with the 3D dice simulator, built with Three.js and cannon-es (approved), bundled in the project:
+2. Now: the tools row, in this order: dice, coin flip, turns.
+
+   Done and approved: the 3D dice simulator, built with Three.js and cannon-es (approved), bundled in the project:
    - The tray takes most of the screen, with room left for the controls.
    - The dice come in from one side, as if thrown by hand, roll and bounce across the tray, and come to rest near the centre with their numbers clearly readable.
    - It opens with one six-sided die. The player adds or removes dice of any kind: D4, D6, D8, D10, D12, D20 and D100, mixed freely. Two D6 are enough to play Parqués.
@@ -13,9 +15,15 @@ A collection of family games for one shared tablet, also installable on phones. 
    - Sound: dice rolling and knocking while they move, and a splash effect as they land.
    - Doubles: when two or more dice of the same kind land on the same number, those dice flash, a "¡Doble!" burst appears and a short, happy victory sound plays. A single die never triggers it.
    - Sounds are our own, made with Web Audio, with a mute button.
-   - It replaces the current dice page in `www/games/dice/`, whose features are the starting point: the kinds of dice, the total and the history.
+
+   Done and approved: the coin flip (`coin-flip`, "Cara o sello"), with 1, 2 or 3 coins, side by side in landscape and stacked on a phone in portrait. `docs/design/coin-*` shows a single coin.
+
+   Next: the turn picker (`turns`, "Turnos"). Design approved; `docs/design/turns-start.dc.html` is interactive and holds the logic:
+   - Mode "¿Quién empieza?": the light jumps between fingers and picks one person.
+   - Mode "Orden de turnos": every finger gets a random number, from 1 to the last.
+   - 2 to 10 fingers, placed anywhere. Lifting or adding a finger restarts the countdown.
 3. Turn the games on one by one, each approved by the owner. Match-3, Ball Sort, Memoria and Escaleras y serpientes are already in `www/games/`; Parqués, Triqui, Damas and Cuatro en línea are still to be designed and built, Parqués first.
-4. Shared players and a ranking across all games. Players are set up once from the home screen (Jugadores, up to 6) and saved with their turn order. Games played in turns, such as Escaleras y serpientes and Parqués, start with that order. Show the turn number and the name; without a name, "Jugador 1", "Jugador 2"… The turn picker (Turnos: who starts, or the whole order) is also a tool of its own.
+4. Shared players and a ranking across all games. Players are set up once from the home screen (Jugadores, up to 6) and saved with their turn order. Games played in turns, such as Escaleras y serpientes and Parqués, start with that order. Show the turn number and the name; without a name, "Jugador 1", "Jugador 2"… Design approved; `docs/design/players-start.dc.html` is interactive: each player has a colour and a name, and puts a finger on their own colour to draw the order. The home design has the "Jugadores" and "Quién ha ganado más" buttons in its header; the code does not have them yet.
 5. Last, for the release: Capacitor and the GitHub Actions workflow that builds the APK for tablet and phone. Until then everything is tried in the browser with `pnpm dev`.
 
 A game is on when its entry in `www/src/games.js` has `isReady: true`. Never turn one on without asking.
@@ -54,6 +62,7 @@ A game is on when its entry in `www/src/games.js` has `isReady: true`. Never tur
 - Colours, fonts and shadows are the tokens in `styles/app.css`. Use them through Tailwind classes; add a token rather than a loose value.
 - Look: deep green ground, mango accent, cream text, square corners, Lilita One for titles and Nunito for the rest. Boards follow the traditional game: Parqués has curved lanes and rounded corners.
 - Home screen: rows by category that scroll sideways, with the next card peeking out and arrows at the sides. Order: play alone, play together, tools.
+- Trays have a thin wooden frame, the same in every tool: a 10px border and a 7px inner shade.
 - In games around the table, each player's panel sits at their own corner and is turned towards them.
 
 ## Naming
