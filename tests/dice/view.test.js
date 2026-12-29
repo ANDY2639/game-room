@@ -1,17 +1,19 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { PerspectiveCamera, Vector3 } from 'three';
+import { Vector3 } from 'three';
 import { MAX_DICE } from '../../www/games/dice/src/dice-set.js';
 import { createView } from '../../www/games/dice/src/view.js';
+import { createCamera } from './camera.js';
 
 const ASPECTS = { tablet: 886 / 351, phone: 318 / 400, 'upright tablet': 0.8, 'very wide': 4 };
 
-function project({ camera: { fieldOfView, position, target } }, aspect, point) {
-  const camera = new PerspectiveCamera(fieldOfView, aspect, 0.1, 500);
-  camera.position.set(...position);
-  camera.lookAt(...target);
-  camera.updateMatrixWorld();
-  return new Vector3(...point).project(camera);
+const project = (view, aspect, point) => new Vector3(...point).project(createCamera(view, aspect));
+
+// Width on the screen of a die of radius 1 in the middle of the tray, as a share of the shorter side.
+function measureDie(count, aspect) {
+  const view = createView(count, aspect);
+  const [left, right] = [-1, 1].map((x) => project(view, aspect, [x, view.camera.target[1], 0]).x);
+  return ((right - left) / 2) * Math.max(aspect, 1);
 }
 
 describe('view of the tray', () => {
@@ -27,6 +29,15 @@ describe('view of the tray', () => {
       }
     });
   }
+
+  it('leaves plenty of felt around the dice, which stay big enough to read', () => {
+    for (const [name, aspect] of Object.entries(ASPECTS)) {
+      const share = measureDie(1, aspect);
+      assert.ok(share > 0.36 && share < 0.42, `one die takes ${share} of a ${name}`);
+    }
+    const share = measureDie(MAX_DICE, ASPECTS.tablet);
+    assert.ok(share > 0.22 && share < 0.27, `each of ${MAX_DICE} dice takes ${share}`);
+  });
 
   it('shows bigger dice when there are few', () => {
     const height = (count) => createView(count, ASPECTS.tablet).floor.near - createView(count, ASPECTS.tablet).floor.far;

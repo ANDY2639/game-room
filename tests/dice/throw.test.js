@@ -5,10 +5,11 @@ import { KINDS, listValues } from '../../www/games/dice/src/kinds.js';
 import { getSolid, readValue, uprightTurn } from '../../www/games/dice/src/solids.js';
 import { LONGEST_THROW, STEP_TIME, createThrow } from '../../www/games/dice/src/throw.js';
 import { createView } from '../../www/games/dice/src/view.js';
+import { createCamera, measureGaps } from './camera.js';
 import { createSeededRandom } from './seeded-random.js';
 
-const TABLET = 886 / 351;
-const PHONE = 318 / 400;
+const TABLET = 906 / 371;
+const PHONE = 338 / 432;
 const MIXED = [...KINDS.map(({ id }) => id), 'd6', 'd6', 'd20'];
 
 function play(kinds, seed, aspect = TABLET) {
@@ -92,6 +93,54 @@ describe('a throw', () => {
     roll.advance();
     assert.deepEqual({ ...roll.poses[0].position }, last);
   });
+});
+
+describe('the invisible margin', () => {
+  const ASPECTS = { tablet: TABLET, phone: PHONE, 'upright tablet': 0.8, 'very wide': 4 };
+  const SETS = { 'one die': ['d6'], 'two dice': ['d6', 'd6'], 'mixed dice': MIXED, 'all the dice': Array(MAX_DICE).fill('d20') };
+  const SMALLEST_GAP = 0.02; // Of the screen height: more than the shade painted along the frame.
+  const ENTERED_GAP = 0.05; // Where the invisible walls stand: a die this far from the left has come in.
+
+  // Follows every die from the moment it has come in, and calls back with its narrowest gap.
+  function watchGaps(kinds, seed, aspect, handleGap) {
+    const view = createView(kinds.length, aspect);
+    const camera = createCamera(view, aspect);
+    const roll = createThrow({ kinds, floor: view.floor, random: createSeededRandom(seed) });
+    const hasEntered = kinds.map(() => false);
+    while (!roll.isOver) {
+      roll.advance();
+      roll.poses.forEach((pose, index) => {
+        const gaps = measureGaps(camera, kinds[index], pose);
+        hasEntered[index] ||= gaps.left >= ENTERED_GAP;
+        if (hasEntered[index]) handleGap(Math.min(...Object.values(gaps)), index);
+      });
+    }
+  }
+
+  for (const [setName, kinds] of Object.entries(SETS)) {
+    for (const [screenName, aspect] of Object.entries(ASPECTS)) {
+      it(`keeps ${setName} off every edge until they stop, on a ${screenName}`, () => {
+        for (let seed = 1; seed <= 12; seed += 1) {
+          watchGaps(kinds, seed, aspect, (gap, index) => {
+            assert.ok(gap >= SMALLEST_GAP, `seed ${seed}: ${kinds[index]} ${index} is ${gap} from the edge`);
+          });
+        }
+      });
+
+      it(`has ${setName} inside well before the end, on a ${screenName}`, () => {
+        for (let seed = 1; seed <= 12; seed += 1) {
+          const view = createView(kinds.length, aspect);
+          const camera = createCamera(view, aspect);
+          const roll = createThrow({ kinds, floor: view.floor, random: createSeededRandom(seed) });
+          for (let step = 0; step * STEP_TIME < 1.5 && !roll.isOver; step += 1) roll.advance();
+          roll.poses.forEach((pose, index) => {
+            const { left } = measureGaps(camera, kinds[index], pose);
+            assert.ok(left >= SMALLEST_GAP, `seed ${seed}: ${kinds[index]} ${index} is ${left} from the left edge`);
+          });
+        }
+      });
+    }
+  }
 });
 
 describe('fairness', () => {

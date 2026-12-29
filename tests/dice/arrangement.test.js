@@ -1,26 +1,19 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { PerspectiveCamera, Vector3 } from 'three';
+import { Vector3 } from 'three';
 import { arrangeDice } from '../../www/games/dice/src/arrangement.js';
 import { KINDS, listValues } from '../../www/games/dice/src/kinds.js';
 import { getSolid, readValue, turnToShow } from '../../www/games/dice/src/solids.js';
 import { createView } from '../../www/games/dice/src/view.js';
+import { createCamera } from './camera.js';
 
-const ASPECT = 886 / 351;
-
-function createCamera({ camera: { fieldOfView, position, target } }) {
-  const camera = new PerspectiveCamera(fieldOfView, ASPECT, 0.1, 500);
-  camera.position.set(...position);
-  camera.lookAt(...target);
-  camera.updateMatrixWorld();
-  return camera;
-}
+const ASPECT = 906 / 371;
 
 describe('arranged dice', () => {
   it('are seen whole, even when they stop in a corner', () => {
     for (const { id } of KINDS) {
       const view = createView(1, ASPECT);
-      const camera = createCamera(view);
+      const camera = createCamera(view, ASPECT);
       const { left, right, near, far } = view.floor;
       for (const [x, z] of [[left, near], [right, near], [left, far], [right, far]]) {
         const [{ position, orientation }] = arrangeDice([id], [{ position: new Vector3(x, 0, z), orientation: turnToShow(id, listValues(id)[0]) }], view.floor);

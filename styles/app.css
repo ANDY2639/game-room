@@ -35,7 +35,7 @@
   --shadow-tray: 0 8px 0 var(--color-tile-edge);
   --shadow-action: 0 7px 0 var(--color-mango-edge);
   --shadow-action-pressed: 0 2px 0 var(--color-mango-edge);
-  --inset-shadow-rim: inset 14px 14px 0 var(--color-felt-shade);
+  --inset-shadow-rim: inset 7px 7px 0 var(--color-felt-shade);
 
   --animate-burst: burst 1.7s ease-out both;
   --animate-rays: rays 450ms ease-out both;

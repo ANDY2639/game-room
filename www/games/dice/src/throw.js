@@ -1,6 +1,6 @@
 import { Body, ContactMaterial, ConvexPolyhedron, Material, Plane, Sphere, Vec3, World } from 'cannon-es';
 import { Quaternion, Vector3 } from 'three';
-import { arrangeDice, measureCrowding } from './arrangement.js';
+import { arrangeDice, keepInside, measureCrowding } from './arrangement.js';
 import { getSolid, readValue } from './solids.js';
 
 export const STEP_TIME = 1 / 120;
@@ -16,13 +16,15 @@ export const LONGEST_THROW = (ROLL_LIMIT + GLIDE_LENGTH) * STEP_TIME;
 const GRAVITY = -45;
 const DIE_GROUP = 1;
 const FELT_GROUP = 2;
-const LEFT_WALL_GROUP = 4;
-const KNOCK_GROUP = 8;
+const WALL_GROUP = 4;
+const LEFT_WALL_GROUP = 8;
+const KNOCK_GROUP = 16;
 
-// Dice knock into each other as balls: it costs a budget tablet far less than comparing every
-// edge of two D20, and a ball never leans on or stacks over another one.
+// Dice knock into each other and the walls as balls: it costs a budget tablet far less than comparing
+// every edge of two D20, and a ball never leans on or stacks over another one.
 const KNOCK_SIZE = 0.95;
 
+const ENTRY_SPEED = 5;
 const CENTERING = 16;
 const SPREADING = 40;
 const ROLLING_DRAG = { early: 0.6, late: 0.995 };
@@ -54,7 +56,7 @@ function createDie(kind, material) {
   hull.collisionFilterMask = FELT_GROUP;
   const ball = new Sphere(getSolid(kind).radius * KNOCK_SIZE);
   ball.collisionFilterGroup = KNOCK_GROUP;
-  ball.collisionFilterMask = KNOCK_GROUP;
+  ball.collisionFilterMask = KNOCK_GROUP | WALL_GROUP;
   const body = new Body({ mass: 1, material, angularDamping: 0.2, linearDamping: 0.05 });
   body.addShape(hull);
   body.addShape(ball);
@@ -67,31 +69,28 @@ function launch(body, index, { floor, lanes, random }) {
   const depth = floor.near - floor.far;
   const row = Math.floor(index / lanes);
   const lane = ((index % lanes) + 0.5) / lanes - 0.5;
-  body.position.set(floor.left - 1.6 - row * 2.2, randomBetween(random, 2, 3.4), lane * depth * 0.55 + randomBetween(random, -0.3, 0.3));
+  body.position.set(floor.left - 2.4 - row * 2.2, randomBetween(random, 1.6, 2.6), lane * depth * 0.55 + randomBetween(random, -0.3, 0.3));
+  keepInside(body.position, body.boundingRadius, [floor.walls.far]);
   body.quaternion.set(...pickOrientation(random));
   const speed = width * randomBetween(random, 0.95, 1.25) + row * 2;
   body.velocity.set(speed, randomBetween(random, -2, 3), -lane * depth * 0.3 + randomBetween(random, -2, 2));
   body.angularVelocity.set(randomBetween(random, -9, 9), randomBetween(random, -9, 9), -randomBetween(random, 6, 18));
 }
 
-function createPlane(material, group, position, turn) {
+// In cannon-es a plane faces its own z axis.
+function createPlane(material, group, { normal, constant }) {
   const plane = new Plane();
   plane.collisionFilterGroup = group;
-  const body = new Body({ mass: 0, material, shape: plane, position: new Vec3(...position) });
-  body.quaternion.setFromEuler(...turn);
+  const facing = new Vec3(normal.x, normal.y, normal.z);
+  const body = new Body({ mass: 0, material, shape: plane, position: facing.scale(-constant) });
+  body.quaternion.setFromVectors(new Vec3(0, 0, 1), facing);
   return body;
 }
 
-function createTray(material, { left, right, near, far }) {
-  const quarter = Math.PI / 2;
-  const felt = createPlane(material, FELT_GROUP, [0, 0, 0], [-quarter, 0, 0]);
-  const walls = [
-    createPlane(material, FELT_GROUP, [right, 0, 0], [0, -quarter, 0]),
-    createPlane(material, FELT_GROUP, [0, 0, near], [0, Math.PI, 0]),
-    createPlane(material, FELT_GROUP, [0, 0, far], [0, 0, 0]),
-    createPlane(material, LEFT_WALL_GROUP, [left, 0, 0], [0, quarter, 0]),
-  ];
-  return { felt, walls };
+function createTray(material, { left, ...otherWalls }) {
+  const felt = createPlane(material, FELT_GROUP, { normal: new Vec3(0, 1, 0), constant: 0 });
+  const walls = Object.values(otherWalls).map((wall) => createPlane(material, WALL_GROUP, wall));
+  return { felt, walls: [...walls, createPlane(material, LEFT_WALL_GROUP, left)] };
 }
 
 function createWorld(dice, { felt, walls }, dieMaterial, trayMaterial) {
@@ -118,7 +117,7 @@ export const blendPoses = (from, to, progress) => ({
 export function createThrow({ kinds, floor, random }) {
   const dieMaterial = new Material('die');
   const trayMaterial = new Material('tray');
-  const tray = createTray(trayMaterial, floor);
+  const tray = createTray(trayMaterial, floor.walls);
   const dice = kinds.map((kind) => createDie(kind, dieMaterial));
   const world = createWorld(dice, tray, dieMaterial, trayMaterial);
   const radii = kinds.map((kind) => getSolid(kind).radius);
@@ -145,18 +144,19 @@ export function createThrow({ kinds, floor, random }) {
 
   const isLow = (body, index) => body.position.y < radii[index] * 1.15;
 
-  // The left wall lets the dice in and never out.
-  const closeBehind = (body, index) => {
-    const [hull] = body.shapes;
-    if (body.position.x > floor.left + radii[index]) hull.collisionFilterMask |= LEFT_WALL_GROUP;
+  // The left wall lets the dice in and never out. On the way in, no knock turns a die back.
+  const bringIn = (body) => {
+    const [, ball] = body.shapes;
+    if (ball.collisionFilterMask & LEFT_WALL_GROUP) return;
+    if (floor.walls.left.distanceToPoint(body.position) > ball.radius) ball.collisionFilterMask |= LEFT_WALL_GROUP;
+    else body.velocity.x = Math.max(body.velocity.x, ENTRY_SPEED);
   };
 
   // Once most of the energy is gone the dice are left alone, or they would never lie still.
   const calm = () => Math.min(Math.max((stepCount - CALM_START) / (CALM_END - CALM_START), 0), 1);
 
   const steer = (body, index) => {
-    const pull = body.position.x > floor.left ? CENTERING : 0;
-    const force = { x: -body.position.x * pull, z: -body.position.z * pull };
+    const force = { x: -body.position.x * CENTERING, z: -body.position.z * CENTERING };
     dice.forEach((other, otherIndex) => {
       if (other === body) return;
       const { direction, overlap } = measureCrowding(body.position, radii[index], other.position, radii[otherIndex]);
@@ -185,7 +185,7 @@ export function createThrow({ kinds, floor, random }) {
 
   const roll = () => {
     dice.forEach((body, index) => {
-      closeBehind(body, index);
+      bringIn(body);
       if (isLow(body, index)) steer(body, index);
     });
     world.step(STEP_TIME);

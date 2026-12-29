@@ -1,22 +1,25 @@
 import { Quaternion, Vector3 } from 'three';
 import { getSolid, layFlat, uprightTurn } from './solids.js';
-import { DEPTH_ON_SCREEN, FAR_ROOM } from './view.js';
+import { DEPTH_ON_SCREEN } from './view.js';
 
 const UP = new Vector3(0, 1, 0);
 const GAP = 0.12;
-const WALL_GAP = 0.05;
-const SIDE_ROOM = 1.25; // In radii: seen from above the centre, a die at the side leans over the edge.
 const MOST_ROUNDS = 400;
-const NATURAL_TURN = 0.2; // Numbers a little askew still read well, and look thrown rather than placed.
+const NATURAL_TURN = 0.17; // Numbers a little askew still read well, and look thrown rather than placed.
 
 // A D6 reads well from any side, so it stays as it fell.
 const leewayFor = (kind) => (kind === 'd6' ? Math.PI : NATURAL_TURN);
 
 const clamp = (value, lowest, highest) => Math.min(Math.max(value, lowest), highest);
 
-function keepInside(position, radius, floor) {
-  position.x = clamp(position.x, floor.left + radius * SIDE_ROOM, floor.right - radius * SIDE_ROOM);
-  position.z = clamp(position.z, floor.far + radius * FAR_ROOM, floor.near - radius - WALL_GAP);
+// Slides a die along the felt until it only touches the walls.
+export function keepInside(position, radius, walls) {
+  for (const wall of walls) {
+    const { x, z } = wall.normal;
+    const push = Math.max(radius - wall.distanceToPoint(position), 0) / (x * x + z * z);
+    position.x += x * push;
+    position.z += z * push;
+  }
 }
 
 // Distance between two dice as the player sees it, and the way out when they are too close.
@@ -55,10 +58,11 @@ function straighten(kind, orientation) {
 // Where each die ends: on the face it already shows, flat, inside the tray, apart and easy to read.
 export function arrangeDice(kinds, poses, floor) {
   const radii = kinds.map((kind) => getSolid(kind).radius);
+  const walls = Object.values(floor.walls);
   const places = poses.map(({ position }, index) => new Vector3(position.x, getSolid(kinds[index]).restHeight, position.z));
   for (let round = 0, isCrowded = true; isCrowded && round < MOST_ROUNDS; round += 1) {
     isCrowded = separate(places, radii);
-    places.forEach((place, index) => keepInside(place, radii[index], floor));
+    places.forEach((place, index) => keepInside(place, radii[index], walls));
   }
   return places.map((position, index) => ({ position, orientation: straighten(kinds[index], poses[index].orientation) }));
 }
