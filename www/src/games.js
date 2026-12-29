@@ -23,7 +23,7 @@ export const CATEGORIES = [
     id: 'together',
     title: 'Para jugar juntos',
     games: [
-      upcoming('snakes-and-ladders', 'Escaleras y serpientes', '2 a 6'),
+      turnOn(upcoming('snakes-and-ladders', 'Escaleras y serpientes', '2 a 6')),
       inMode(memory, 'duo', '2'),
       upcoming('parques', 'Parqués', '2 a 6'),
       upcoming('tic-tac-toe', 'Triqui', '2'),

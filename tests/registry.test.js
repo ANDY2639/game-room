@@ -34,8 +34,12 @@ describe('games registry', () => {
     }
   });
 
-  it('has only the dice and the coin turned on, for any game', () => {
-    assert.deepEqual(entries.filter(({ isReady }) => isReady).map(({ id, players }) => [id, players]), [['dice', 'Para cualquier juego'], ['coin-flip', 'Para cualquier juego']]);
+  it('has only the approved games turned on', () => {
+    assert.deepEqual(entries.filter(({ isReady }) => isReady).map(({ id, players }) => [id, players]), [
+      ['snakes-and-ladders', '2 a 6'],
+      ['dice', 'Para cualquier juego'],
+      ['coin-flip', 'Para cualquier juego'],
+    ]);
   });
 
   it('points ready games to an existing page', () => {

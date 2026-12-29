@@ -22,7 +22,7 @@ A collection of family games for one shared tablet, also installable on phones. 
    - Mode "¿Quién empieza?": the light jumps between fingers and picks one person.
    - Mode "Orden de turnos": every finger gets a random number, from 1 to the last.
    - 2 to 10 fingers, placed anywhere. Lifting or adding a finger restarts the countdown.
-3. Turn the games on one by one, each approved by the owner. Match-3, Ball Sort, Memoria and Escaleras y serpientes are already in `www/games/`; Parqués, Triqui, Damas and Cuatro en línea are still to be designed and built, Parqués first.
+3. Turn the games on one by one, each approved by the owner. Escaleras y serpientes is done and approved. Match-3, Ball Sort and Memoria are already in `www/games/`; Parqués, Triqui, Damas and Cuatro en línea are still to be designed and built, Parqués first.
 4. Shared players and a ranking across all games. Players are set up once from the home screen (Jugadores, up to 6) and saved with their turn order. Games played in turns, such as Escaleras y serpientes and Parqués, start with that order. Show the turn number and the name; without a name, "Jugador 1", "Jugador 2"… Design approved; `docs/design/players-start.dc.html` is interactive: each player has a colour and a name, and puts a finger on their own colour to draw the order. The home design has the "Jugadores" and "Quién ha ganado más" buttons in its header; the code does not have them yet.
 5. Last, for the release: Capacitor and the GitHub Actions workflow that builds the APK for tablet and phone. Until then everything is tried in the browser with `pnpm dev`.
 
