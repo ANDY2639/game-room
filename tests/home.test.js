@@ -25,22 +25,22 @@ describe('home screen', () => {
   });
 
   it('links a playable game to its page and tells how many play', () => {
-    const card = root.querySelector('a.card');
+    const card = root.querySelector('a');
     assert.equal(card.getAttribute('href'), ready.path);
-    assert.equal(card.querySelector('.card-title').textContent, 'Ajedrez');
-    assert.equal(card.querySelector('.card-players').textContent, '2');
+    assert.equal(card.querySelector('[data-title]').textContent, 'Ajedrez');
+    assert.equal(card.querySelector('[data-players]').textContent, '2');
     assert.equal(card.querySelector('img').getAttribute('src'), ready.cover);
   });
 
   it('shows a game that is not built yet as "Pronto", without a link', () => {
-    const card = root.querySelector('.card-upcoming');
+    const card = root.querySelector('[data-upcoming]');
     assert.equal(card.closest('a'), null);
-    assert.equal(card.querySelector('.card-players').textContent, 'Pronto');
+    assert.equal(card.querySelector('[data-players]').textContent, 'Pronto');
   });
 
   it('writes titles as text, never as markup', () => {
-    assert.equal(root.querySelector('.card-upcoming .card-title').textContent, 'Go <b>');
-    assert.equal(root.querySelector('.card-title b'), null);
+    assert.equal(root.querySelector('[data-upcoming] [data-title]').textContent, 'Go <b>');
+    assert.equal(root.querySelector('[data-title] b'), null);
   });
 
   it('gives every row both arrows, named for what they do', () => {

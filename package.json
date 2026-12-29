@@ -5,10 +5,18 @@
   "description": "A collection of family games for a single tablet",
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node scripts/dev-server.js",
+    "build:css": "node scripts/build-css.js",
     "test": "node --test \"tests/**/*.test.js\""
   },
-  "devDependencies": { "jsdom": "^31.3.0" }
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "jsdom": "^31.3.0",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5"
+  }
 }

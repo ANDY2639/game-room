@@ -4,16 +4,17 @@ A collection of family games made to share one tablet, with games to play alone 
 
 Playable today: Match-3, Ball Sort, Memoria del arrecife, Escaleras y serpientes, and a dice roller. On the way: Parqués, Triqui, Damas and Cuatro en línea.
 
-Every game lives in its own folder, so one can change or break without touching the rest. It is all plain HTML, CSS and JavaScript, with nothing loaded from other sites.
+Every game lives in its own folder, so one can change or break without touching the rest. It is all plain HTML and JavaScript with Tailwind CSS, and nothing is loaded from other sites.
 
 ## Run it
 
 Needs Node.js 22 or newer.
 
 ```bash
-npm install   # only for the tests
+npm install   # for the tests and Tailwind
 npm start     # http://localhost:8080, plus the address to open from the tablet on the same Wi-Fi
 npm test
+npm run build:css   # after changing any Tailwind class or styles/app.css
 ```
 
 ## Structure
@@ -24,10 +25,12 @@ www/                 what gets published and packaged
   src/               home screen code (games.js is the list of games)
   games/<id>/        one self-contained game per folder
   covers/<id>.svg    card art
+  styles/app.css     built by Tailwind, never edited by hand
   shared/            page defaults and the link back to the home screen
   fonts/             local fonts and their licences
+styles/app.css       Tailwind source: colours, type and card sizes of the design
 docs/design/         approved screens, exported from Claude Design
-scripts/             development server
+scripts/             development server and CSS build
 tests/
 ```
 
@@ -37,6 +40,8 @@ tests/
 2. Create `www/games/<id>/index.html`. Link `../../fonts/fonts.css`, `../../shared/base.css` and `../../shared/back-home.css`, and add the `back-home` link; copy them from any other game.
 3. Add `www/covers/<id>.svg`, about 336 by 206.
 4. Register it in `www/src/games.js` with `game(...)`. Use `upcoming(...)` while it is still on the way: it shows as "Pronto".
+
+New games use Tailwind through `../../styles/app.css`. Match-3, Ball Sort, Memoria, Escaleras y serpientes and the dice came with their own styles and keep them.
 
 `npm test` checks that every registered game follows these rules.
 
