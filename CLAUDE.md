@@ -8,7 +8,11 @@ A collection of family games for one shared tablet, also installable on phones. 
 2. Next: the tools row, starting with the 3D dice simulator:
    - The tray takes most of the screen, with room left for the controls.
    - The dice come in from one side, as if thrown by hand, roll and bounce across the tray, and come to rest near the centre with their numbers clearly readable.
-   - It replaces the current dice page in `www/games/dice/`, whose features are the starting point: several dice, D4 to D100, total and history.
+   - It opens with one six-sided die. The player adds or removes dice of any kind: D4, D6, D8, D10, D12, D20 and D100, mixed freely. Two D6 are enough to play Parqués.
+   - Sound: dice rolling and knocking while they move, and a splash effect as they land.
+   - Doubles: when two or more dice of the same kind land on the same number, those dice flash, a "¡Doble!" burst appears and a short, happy victory sound plays. A single die never triggers it.
+   - Sounds are our own, made with Web Audio, with a mute button.
+   - It replaces the current dice page in `www/games/dice/`, whose features are the starting point: the kinds of dice, the total and the history.
 3. Turn the games on one by one, each approved by the owner. Match-3, Ball Sort, Memoria and Escaleras y serpientes are already in `www/games/`; Parqués, Triqui, Damas and Cuatro en línea are still to be designed and built, Parqués first.
 4. Shared players and a ranking across all games.
 5. Last, for the release: Capacitor and the GitHub Actions workflow that builds the APK for tablet and phone. Until then everything is tried in the browser with `pnpm dev`.
