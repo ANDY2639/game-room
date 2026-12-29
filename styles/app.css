@@ -1,6 +1,11 @@
 @import 'tailwindcss' source(none);
 @source '../www/index.html';
 @source '../www/src';
+@source '../www/games/dice';
+
+/* Tablet in landscape is the starting point. */
+@custom-variant roomy (@media (width > 1100px) and (height > 700px) and (aspect-ratio >= 1));
+@custom-variant tall (@media (aspect-ratio < 1));
 
 /* Tokens of the approved design, in docs/design. */
 @theme {
@@ -15,10 +20,86 @@
   --color-mango: #ffc145;
   --color-mango-edge: #b87a10;
   --color-ink: #21160c;
+  --color-panel: #145443;
+  --color-faint: #7fa392;
+  --color-felt: #8e1b2e;
+  --color-felt-shade: #5c0d1c;
+  --color-wood: #7a4a21;
+  --color-wood-light: #99602f;
+  --color-wood-dark: #5a3415;
+  --color-streak: #ffd9a0;
 
   --shadow-tile: 0 6px 0 var(--color-tile-edge);
   --shadow-tile-pressed: 0 2px 0 var(--color-tile-edge);
   --shadow-arrow: 0 5px 0 var(--color-mango-edge);
+  --shadow-tray: 0 8px 0 var(--color-tile-edge);
+  --shadow-action: 0 7px 0 var(--color-mango-edge);
+  --shadow-action-pressed: 0 2px 0 var(--color-mango-edge);
+  --inset-shadow-rim: inset 14px 14px 0 var(--color-felt-shade);
+
+  --animate-burst: burst 1.7s ease-out both;
+  --animate-rays: rays 450ms ease-out both;
+  --animate-confetti: confetti 2.4s cubic-bezier(0.2, 0.7, 0.5, 1) both;
+  --animate-streak: streak 500ms ease-out both;
+
+  @keyframes burst {
+    from {
+      opacity: 0;
+      scale: 0.3;
+    }
+
+    14% {
+      opacity: 1;
+      scale: 1.12;
+    }
+
+    24%,
+    85% {
+      opacity: 1;
+      scale: 1;
+    }
+
+    /* Gone before the rest of the party, to uncover the dice. */
+    to {
+      opacity: 0;
+      scale: 1.05;
+    }
+  }
+
+  @keyframes rays {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+  }
+
+  @keyframes confetti {
+    from {
+      opacity: 1;
+      transform: translateY(-6rem);
+    }
+
+    70% {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 0;
+      transform: translateY(5rem) rotate(400deg);
+    }
+  }
+
+  @keyframes streak {
+    from {
+      opacity: 0.6;
+      transform: translateX(-100%);
+    }
+
+    to {
+      opacity: 0;
+      transform: translateX(120%);
+    }
+  }
 }
 
 /* How many cards fit per row: the half card is the hint that there is more to the side. */
@@ -44,6 +125,22 @@
 
 @utility basis-card {
   flex-basis: calc((100vw - var(--gutter)) / var(--visible-cards) - var(--gap));
+}
+
+/* The whole screen, without what the device keeps for itself. */
+@utility h-safe-screen {
+  height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+
+/* A tray of wood: each side catches the light differently. */
+@utility border-wood-frame {
+  border-style: solid;
+  border-color: var(--color-wood-light) var(--color-wood) var(--color-wood-dark);
+}
+
+/* Sixteen soft rays, for a celebration. */
+@utility bg-rays {
+  background: repeating-conic-gradient(from -4deg at 50% 60%, color-mix(in srgb, var(--color-mango) 22%, transparent) 0 8deg, transparent 8deg 22.5deg);
 }
 
 @utility scrollbar-none {

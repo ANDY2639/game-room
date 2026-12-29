@@ -1,3 +1,4 @@
+import { element } from '../shared/dom.js';
 import { bindCarousel } from './carousel.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -8,15 +9,6 @@ const ARROWS = {
 
 const CARD = 'grow-0 shrink-0 basis-card snap-start bg-tile shadow-tile';
 const PRESSABLE = 'active:translate-y-1 active:shadow-tile-pressed focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-cream';
-
-function element(document, tag, { className, text, ...attributes } = {}, children = []) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
-  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
-  node.append(...children);
-  return node;
-}
 
 function createCard(document, { title, players, path, cover, isReady }) {
   const children = [

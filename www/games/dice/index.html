@@ -3,262 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Simulador de dados</title>
-<meta name="description" content="Simulador de dados en español para juegos de mesa y de rol. Se toca la bandeja para lanzar. Se empieza con un dado de seis caras y se agregan más: D4, D6, D8, D10, D12, D20, D100 o de cualquier número de caras. Los dobles se celebran con un aviso y confeti. Suma, modificador, dado mayor o menor, dados guardados e historial. Bandeja roja con dados 3D de colores que ruedan, rebotan y suenan. También: dice roller, tirar dados, lanzador de dados.">
+<title>Dados</title>
+<meta name="description" content="Bandeja de dados en 3D para cualquier juego de mesa: de 4, 6, 8, 10, 12, 20 y 100, con total, dobles e historial.">
+<meta name="theme-color" content="#0c3b30">
 <link rel="stylesheet" href="../../fonts/fonts.css">
 <link rel="stylesheet" href="../../shared/base.css">
 <link rel="stylesheet" href="../../shared/back-home.css">
-<style>
-:root{color-scheme:dark;--bg:#8e1b2e;--felt:#5c0d1c;--deep:#430713;--ink:#fff4ea;--soft:#f3c9c4;--cream:#ffe9d2;--line:#b8475a}
-*{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-main{max-width:1240px;margin:auto;padding-block:20px 40px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));display:grid;gap:18px 32px}
-h1,h2,.sum,.go{font-family:Grenze,Georgia,serif;line-height:1.05;margin:0}
-h1{font-size:36px;font-weight:800}h2{font-size:24px;font-weight:700}
-@media(min-width:900px){main{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.back-home-row{grid-column:1/-1}.tray{position:sticky;top:16px;align-self:start}}
-button,input{font:inherit;color:inherit}
-button{min-height:44px;border:0;border-radius:10px;background:var(--felt);cursor:pointer;padding:0 14px}
-button:hover{background:var(--deep)}button:disabled{opacity:.4;cursor:default}
-:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.tray{border-radius:28px;background:linear-gradient(#d8955f,#a65f36);padding:14px;box-shadow:0 14px 0 #6b1020}
-.felt{border-radius:16px;background:radial-gradient(circle at 35% 20%,#74142a,var(--felt) 70%);box-shadow:inset 0 10px 0 #0004;padding:14px 14px 16px;position:relative;overflow:hidden}
-#dice{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:14px;min-height:clamp(210px,36vh,380px)}
-.die{background:none!important;padding:0;width:var(--d);min-height:0;border-radius:14px;position:relative;text-align:center;color:var(--soft);font-size:13px;line-height:1.5}
-.box{display:block;position:relative;width:var(--d);height:var(--d)}
-.box canvas{position:absolute;left:-15%;top:-15%;width:130%;height:130%;max-width:none;will-change:transform}
-.sh{position:absolute;left:10%;right:2%;bottom:-2%;height:20%;border-radius:50%;background:radial-gradient(closest-side,#000a,#0000)}
-.die>span:last-child{position:relative}
-.die[aria-pressed=true]{color:var(--deep);font-weight:700}.die[aria-pressed=true]>span:last-child{background:var(--cream);border-radius:6px;padding:0 6px}
-.die[aria-pressed=true] canvas{opacity:.6}
-#ban{height:50px;text-align:center;font:800 clamp(24px,8vw,36px)/50px Grenze,Georgia,serif;color:#ffd75e}
-#ban.pop{animation:b .6s cubic-bezier(.2,1.6,.4,1) both}
-@keyframes b{0%{transform:scale(.2);opacity:0}100%{transform:none;opacity:1}}
-.die.dob::before{content:"";position:absolute;inset:-5px -5px 15px;border:4px solid #ffd75e;border-radius:18px;background:#ffd75e33}
-.die.pop{animation:j .45s ease-in-out 3}
-@keyframes j{50%{transform:translateY(-14px) scale(1.07)}}
-.cf{position:absolute;left:50%;top:38%;width:10px;height:16px;border-radius:2px;pointer-events:none;animation:c 1.4s cubic-bezier(.1,.7,.4,1) both}
-@keyframes c{to{transform:translate(var(--x),var(--y)) rotate(var(--a));opacity:0}}
-@media(prefers-reduced-motion:reduce){#ban.pop,.die.pop{animation:none}.cf{display:none}}
-.res{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:14px}
-.sum{font-size:76px;font-weight:800;min-width:1.1em}
-#det{flex:1 1 180px;overflow-wrap:anywhere;color:var(--soft);max-height:4.6em;overflow:auto}
-.go{width:100%;min-height:64px;margin-top:12px;background:var(--cream);color:#5c0d1c;font-size:30px;font-weight:800;border-radius:14px;box-shadow:0 5px 0 #c98f6c}
-.go:hover{background:#fff}.go:active{transform:translateY(4px);box-shadow:0 1px 0 #c98f6c}
-.felt{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.bar button{flex:1 1 40%;background:#8e1b2e}.bar button:hover{background:#a32a3f}.bar #keep[aria-pressed=true]{background:var(--cream);color:#5c0d1c;font-weight:700}
-.side{display:grid;gap:26px;align-content:start;padding-top:8px}
-.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
-.row{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 34px 44px;align-items:center;gap:8px;padding-block:5px;border-bottom:1px solid var(--line)}
-.row canvas{width:44px;height:44px;display:block}.row b{text-align:center;font-size:20px;font-variant-numeric:tabular-nums}
-.row button{padding:0;font-size:24px;line-height:1}
-input{width:76px;height:44px;border:2px solid var(--line);border-radius:10px;background:var(--felt);padding:0 10px}
-.wrap{display:flex;flex-wrap:wrap;gap:8px}
-.wrap [aria-pressed=true]{background:var(--cream);color:#5c0d1c;font-weight:700}
-.mod{display:flex;align-items:center;gap:8px;margin-top:10px}.mod span{flex:1}.mod b{width:48px;text-align:center;font-size:20px}
-ol{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto}
-li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--line);align-items:baseline}
-li strong{font:800 26px/1 Grenze,serif}li small{font-size:14px;color:var(--soft);display:block;overflow-wrap:anywhere}
-p{margin:0;color:var(--soft)}
-</style>
+<link rel="stylesheet" href="../../styles/app.css">
+<script type="importmap">{ "imports": { "three": "../../vendor/three/three.module.js", "cannon-es": "../../vendor/cannon-es/cannon-es.js" } }</script>
+<script type="module" src="src/main.js"></script>
 </head>
-<body>
-<main>
-<div class="back-home-row"><a class="back-home" href="../../index.html" aria-label="Volver a la sala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M13 4l-8 8 8 8M5 12h15"/></svg></a><h1>Simulador de dados</h1></div>
-<section class="tray" aria-label="Bandeja de dados"><div class="felt" id="felt">
-<div id="ban" role="status"></div>
-<div id="dice"></div>
-<div class="res" aria-live="polite"><div class="sum" id="sum"></div><div id="det"></div></div>
-<button class="go" id="go">Toca para lanzar</button>
-<div class="bar"><button id="less"></button><button id="more"></button><button id="keep">Guardar dados</button><button id="snd"></button></div>
-</div></section>
-<div class="side">
-<section><div class="head"><h2>Tus dados</h2><button id="reset">Volver a uno</button></div><div id="types"></div>
-<p style="margin-top:8px;font-size:14px">Toca la bandeja para lanzar. Con «Guardar dados» eliges cuáles no cambian en el próximo lanzamiento.</p></section>
-<section><div class="head"><h2>Juegos rápidos</h2></div><div class="wrap" id="pre"></div></section>
-<section><div class="head"><h2>Resultado</h2></div><div class="wrap" id="modes"></div>
-<div class="mod"><span>Modificador</span><button id="mm" aria-label="Restar uno al modificador">−</button><b id="mod"></b><button id="mp" aria-label="Sumar uno al modificador">+</button></div></section>
-<section><div class="head"><h2>Historial</h2><button id="clr">Borrar</button></div><ol id="log"></ol></section>
+<body class="grid h-safe-screen grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_100px] gap-3 overflow-hidden bg-ground px-4.5 pt-3.5 pb-5 font-sans font-bold text-cream select-none roomy:grid-rows-[60px_minmax(0,1fr)_124px] roomy:gap-5.5 roomy:px-8 roomy:pt-6 roomy:pb-8 tall:grid-rows-[auto_minmax(0,1fr)_minmax(7.25rem,8.5rem)_72px] tall:px-4 tall:pt-4 tall:pb-6">
+<header class="flex items-center gap-3.5 roomy:gap-4.5 tall:flex-wrap tall:gap-3">
+<a class="back-home border-0! bg-panel! roomy:size-15!" href="../../index.html" aria-label="Volver a la sala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M13 4l-8 8 8 8M5 12h15"/></svg></a>
+<h1 class="font-display text-4xl leading-none font-normal roomy:text-[2.875rem] tall:flex-1 tall:text-[2.125rem]">Dados</h1>
+<p class="flex-1 text-center font-display text-[2rem] leading-none font-normal whitespace-nowrap roomy:text-[2.375rem] tall:order-last tall:h-11 tall:basis-full tall:text-3xl tall:leading-11" data-result></p>
+<p class="sr-only" aria-live="polite" data-announcement></p>
+<button class="grid h-13 cursor-pointer place-items-center bg-panel px-4.5 text-lg font-extrabold focus-visible:outline-4 focus-visible:outline-offset-3 focus-visible:outline-cream roomy:h-15 roomy:px-5.5 tall:w-13 tall:px-0" type="button" aria-label="Historial" aria-expanded="false" data-open-history><span class="tall:hidden">Historial</span><svg class="hidden size-6.5 tall:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+<button class="group grid size-13 cursor-pointer place-items-center bg-panel focus-visible:outline-4 focus-visible:outline-offset-3 focus-visible:outline-cream roomy:size-15" type="button" aria-label="Silenciar" data-mute><svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="group-data-muted:hidden" d="M17 9c1.4 1.8 1.4 4.2 0 6M20 6.5c2.7 3.3 2.7 7.7 0 11"/><path class="hidden group-data-muted:block" d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></svg></button>
+</header>
+<main class="relative min-h-0">
+<div class="group relative size-full cursor-pointer overflow-hidden border-20 border-wood-frame bg-felt shadow-tray" data-tray>
+<div class="absolute inset-0 inset-shadow-rim"></div>
+<div class="absolute inset-0 hidden bg-rays group-data-cheering:block group-data-cheering:animate-rays motion-reduce:animate-none!"></div>
+<div class="absolute inset-0 hidden group-data-rolling:block motion-reduce:hidden!" aria-hidden="true">
+<i class="absolute top-[35%] left-0 h-2 w-1/4 animate-streak rounded-full bg-streak"></i>
+<i class="absolute top-1/2 left-0 h-3 w-1/2 animate-streak rounded-full bg-streak"></i>
+<i class="absolute top-[65%] left-0 h-2 w-1/5 animate-streak rounded-full bg-streak"></i>
 </div>
+<div class="absolute inset-0" role="img" data-stage></div>
+<div class="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden" aria-hidden="true" data-confetti></div>
+<svg class="pointer-events-none absolute top-0 left-1/2 hidden w-[min(46%,37rem)] -translate-x-1/2 -rotate-5 overflow-visible group-data-cheering:block group-data-cheering:animate-burst motion-reduce:animate-none! tall:w-[92%]" viewBox="304 0 608 184" aria-hidden="true"><path class="fill-mango stroke-ink" stroke-width="5" stroke-linejoin="round" d="M860 92L903.4 106.2L844.8 112.5L867.8 133L801 130.6L800.8 154.8L734 144L710.6 169.1L651.8 151.1L608 174L564.2 151.1L505.4 169.1L482 144L415.2 154.8L415 130.6L348.2 133L371.2 112.5L312.6 106.2L356 92L312.6 77.8L371.2 71.5L348.2 51L415 53.4L415.2 29.2L482 40L505.4 14.9L564.2 32.9L608 10L651.8 32.9L710.6 14.9L734 40L800.8 29.2L801 53.4L867.8 51L844.8 71.5L903.4 77.8z"/><text class="fill-ink font-display text-[76px] font-normal" x="608" y="117" text-anchor="middle">¡Doble!</text></svg>
+</div>
+<aside class="absolute inset-y-0 right-0 z-1 flex w-75 max-w-full flex-col gap-2.5 bg-tile p-5 outline-4 outline-cream" aria-labelledby="history-title" data-history hidden>
+<div class="flex items-center justify-between"><h2 class="font-display text-[1.75rem] leading-none font-normal" id="history-title">Historial</h2><button class="grid size-12 cursor-pointer place-items-center bg-panel focus-visible:outline-4 focus-visible:outline-offset-3 focus-visible:outline-cream" type="button" aria-label="Cerrar historial" data-close-history><svg class="size-5.5" viewBox="0 0 22 22" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M3 3l16 16M19 3 3 19"/></svg></button></div>
+<p class="text-soft" data-empty-history>Todavía no hay lanzamientos.</p>
+<ol class="grid min-h-0 content-start gap-1.5 overflow-y-auto" tabindex="0" aria-label="Últimos lanzamientos" data-throws></ol>
+<button class="mt-auto h-13 flex-none cursor-pointer bg-panel text-[1.0625rem] font-extrabold focus-visible:outline-4 focus-visible:outline-offset-3 focus-visible:outline-cream disabled:text-faint" type="button" data-clear-history>Borrar historial</button>
+</aside>
 </main>
-<script>
-{
-const $=i=>document.getElementById(i),MAX=40,STD=[4,6,8,10,12,20,100];
-const COL={4:['#f2a33c','#3d1500'],6:['#fff3e0','#5c0d1c'],8:['#5cc3e8','#06283a'],10:['#f58fb0','#430713'],12:['#a98be8','#1d0d45'],20:['#2f56c4','#ffffff'],100:['#3a2230','#ffe9d2'],x:['#e9643b','#2f0a00']};
-const PIP={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],sub=(a,b)=>a.map((x,i)=>x-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-const unit=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)},mean=l=>[0,1,2].map(i=>l.reduce((t,p)=>t+p[i],0)/l.length);
-const mul=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
-const turn=([x,y,z],a)=>{const c=Math.cos(a),s=Math.sin(a),t=1-c;return [[t*x*x+c,t*x*y-s*z,t*x*z+s*y],[t*x*y+s*z,t*y*y+c,t*y*z-s*x],[t*x*z-s*y,t*y*z+s*x,t*z*z+c]]};
-const G=(1+Math.sqrt(5))/2,SG=[-1,1],cyc=(a,b,c)=>[[a,b,c],[c,a,b],[b,c,a]];
-const CUBE=SG.flatMap(x=>SG.flatMap(y=>SG.map(z=>[x,y,z])));
-const ICO=SG.flatMap(a=>SG.flatMap(b=>cyc(0,a,b*G))),DOD=[...CUBE,...SG.flatMap(a=>SG.flatMap(b=>cyc(a/G,0,b*G)))];
-const VERT={4:[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],6:CUBE,8:SG.flatMap(a=>cyc(a,0,0)),
-10:[[0,0,1.05],[0,0,-1.05],...Array.from({length:10},(_,i)=>[Math.cos(i*Math.PI/5),Math.sin(i*Math.PI/5),(i%2?1:-1)*.11085])],12:DOD,20:ICO,x:[...ICO,...DOD]};
-const SOL={};
-function solid(s){
-  const k=VERT[s]?s:'x';if(SOL[k])return SOL[k];
-  const V=VERT[k],mx=Math.max(...V.map(v=>Math.hypot(...v))),N=V.map(v=>v.map(q=>q/mx)),fs=[];
-  for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++)for(let l=j+1;l<N.length;l++){
-    let n=cross(sub(N[j],N[i]),sub(N[l],N[i]));if(Math.hypot(...n)<1e-6)continue;n=unit(n);let d=dot(n,N[i]);if(d<0){n=n.map(q=>-q);d=-d}
-    if(d<.05||N.some(v=>dot(n,v)>d+1e-4)||fs.some(f=>dot(f.n,n)>.9999))continue;
-    const p=N.filter(v=>dot(n,v)>d-1e-4),c=mean(p),e=unit(sub(p[0],c)),w=cross(n,e);
-    p.sort((a,b)=>Math.atan2(dot(sub(a,c),w),dot(sub(a,c),e))-Math.atan2(dot(sub(b,c),w),dot(sub(b,c),e)));
-    const top=k==10?p.reduce((a,b)=>Math.abs(b[2])>Math.abs(a[2])?b:a):k==6?mean([p[0],p[1]]):p[0];
-    const u=unit(sub(top,c)),inr=Math.min(...p.map((a,q)=>Math.hypot(...sub(mean([a,p[(q+1)%p.length]]),c))*(k==='x'?.9:1)));
-    fs.push({p,c,n,u,r:cross(u,n),inr});
-  }
-  const A=[],B=[];for(const f of fs){if(A.includes(f)||B.includes(f))continue;A.push(f);const o=fs.find(g=>dot(g.n,f.n)<-.999);if(o)B.unshift(o)}
-  return SOL[k]={k,f:[...A,...B]};
-}
-const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-const LIGHT=unit([-.35,.6,.85]);
-const pose=(s,v,tw=0)=>{const S=solid(s),f=S.f[(v-1)%S.f.length],big=S.k==4||S.k==6;
-  return mul(mul(turn([1,0,0],big?.45:.2),turn([0,1,0],big?-.36:-.16)),mul(turn([0,0,1],tw),[f.r,f.u,f.n]))};
-function paint(cv,s,v,M,px){
-  const S=solid(s),nf=S.f.length,hit=(v-1)%nf,[c,k]=COL[s]||COL.x,b=rgb(c),q=cv.getContext('2d'),W=cv.width,R=px*(S.k==6?.57:S.k==4?.6:.48),six=S.k==6;
-  q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,W,W);q.lineJoin='round';
-  const X=p=>W/2+R*dot(M[0],p),Y=p=>W/2-R*dot(M[1],p),vis=S.f.map((f,i)=>[f,i,dot(M[2],f.n)]).filter(a=>a[2]>.01);
-  const path=f=>{q.beginPath();f.p.forEach((p,i)=>i?q.lineTo(X(p),Y(p)):q.moveTo(X(p),Y(p)));q.closePath()};
-  const tone=l=>`rgb(${b.map(x=>Math.round(l>1?x+(255-x)*(l-1):x*l))})`;
-  for(const pass of [0,1])for(const [f] of vis){
-    const nn=M.map(r=>dot(r,f.n)),l=.5+.62*Math.max(0,dot(nn,LIGHT));path(f);
-    if(!pass){q.strokeStyle=tone(l*.93);q.lineWidth=R*(six?.1:.05);q.stroke();continue}
-    const x=X(f.c),y=Y(f.c),g=q.createLinearGradient(x-R*.5,y-R*.5,x+R*.5,y+R*.5);g.addColorStop(0,tone(l*1.12));g.addColorStop(1,tone(l*.88));
-    q.fillStyle=g;q.fill();
-    q.strokeStyle=`rgba(255,255,255,${six?.22:.38})`;q.lineWidth=R*.018;q.stroke();
-  }
-  for(const [f,i] of vis){
-    const t=i===hit?v:nf===s?i+1:s<nf?i%s+1:(i*37+v)%s+1,x=X(f.c),y=Y(f.c),r=M.map(m=>dot(m,f.r)),u=M.map(m=>dot(m,f.u));
-    const z=six?f.inr/100:f.inr*[0,1.25,1.02,.74,.58][String(t).length]/100;
-    q.setTransform(R*r[0]*z,-R*r[1]*z,-R*u[0]*z,R*u[1]*z,x,y);q.fillStyle=k;
-    if(six){for(const o of PIP[t]){q.beginPath();q.arc((o%3-1)*56,((o/3|0)-1)*56,19,0,7);q.fill()}}
-    else{q.font='700 100px Figtree,system-ui,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(t+(s>8&&(t===6||t===9)?'.':''),0,6)}
-  }
-  q.setTransform(1,0,0,1,0,0);
-}
-const DPR=Math.min(2,devicePixelRatio||1);
-const art=(s,v)=>`<canvas class="ic" data-s="${s}" data-v="${v}" width="100" height="100" aria-hidden="true"></canvas>`;
-let AC;
-function hitSound(at,vol,pitch){
-  const n=AC.createBufferSource(),len=AC.sampleRate*.05|0,bf=AC.createBuffer(1,len,AC.sampleRate),d=bf.getChannelData(0);
-  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/len*9);
-  n.buffer=bf;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1900*pitch;f.Q.value=1.6;
-  const g=AC.createGain();g.gain.value=vol*1.6;n.connect(f).connect(g).connect(AC.destination);n.start(at);
-  const o=AC.createOscillator(),h=AC.createGain();o.frequency.setValueAtTime(230*pitch,at);o.frequency.exponentialRampToValueAtTime(90,at+.08);
-  h.gain.setValueAtTime(vol*.7,at);h.gain.exponentialRampToValueAtTime(.001,at+.1);o.connect(h).connect(AC.destination);o.start(at);o.stop(at+.12);
-}
-function chime(n){if(!S.snd||!AC)return;[523,659,784,1047,1319,1568].slice(0,n+1).forEach((f,i)=>{const at=AC.currentTime+i*.09,o=AC.createOscillator(),g=AC.createGain();
-  o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.22,at+.015);g.gain.exponentialRampToValueAtTime(.001,at+.45);o.connect(g).connect(AC.destination);o.start(at);o.stop(at+.5)})}
-const LAND=[.3,.58,.8,1],HOP=[1,.5,.2,.06];
-const height=p=>{if(p<LAND[0])return 1-(p/LAND[0])**2;const i=LAND.findIndex(l=>p<=l);if(i<1)return 0;const q=(p-LAND[i-1])/(LAND[i]-LAND[i-1]);return HOP[i]*4*q*(1-q)};
-function tumble(end){
-  const still=matchMedia('(prefers-reduced-motion:reduce)').matches,cs=[...document.querySelectorAll('.die')],mv=[],n=S.dice.filter(d=>!d.h).length;
-  if(S.snd)try{AC??=new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch{AC=null}
-  cs.forEach((el,i)=>{const d=S.dice[i];if(d.h)return;
-    const a=Math.random()*6.283,dur=still?1:1150+Math.random()*450,m={el:el.querySelector('canvas'),sh:el.querySelector('.sh'),d,dur,F:pose(d.s,d.v,d.w),
-      x:Math.cos(a)*(50+Math.random()*60),y:-30-Math.random()*70,ax:unit([Math.random()-.5,Math.random()-.5,(Math.random()-.5)*.6]),sp:(Math.random()<.5?-1:1)*(13+Math.random()*9)};
-    mv.push(m);
-    if(S.snd&&AC)LAND.forEach((l,j)=>{if(!still||!j)hitSound(AC.currentTime+.02+l*dur/1000,[.5,.3,.16,.07][j]/Math.sqrt(n),.85+Math.random()*.4)})});
-  const max=Math.max(...mv.map(m=>m.dur)),t0=performance.now(),px=mv[0].el.parentNode.clientWidth;let done=false;
-  const frame=()=>{if(done)return;const t=performance.now()-t0;
-    for(const m of mv){const p=Math.min(1,t/m.dur),r=(1-p)**2,h=height(p),H=px*.35+60;
-      paint(m.el,m.d.s,m.d.v,mul(turn(m.ax,m.sp*(1-p)**1.7),m.F),px*DPR);
-      m.el.style.transform=`translate(${m.x*r}px,${m.y*r-h*H}px) scale(${1+h*.18})`;
-      m.sh.style.transform=`translate(${m.x*r}px,${m.y*r}px) scale(${1-h*.45})`;m.sh.style.opacity=1-h*.6}
-    requestAnimationFrame(frame)};
-  if(!still)frame();setTimeout(()=>{done=true;end()},still?20:max+30);
-}
-function rnd(n){const a=new Uint32Array(1),lim=2**32-2**32%n;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n+1}
-const die=s=>({s,v:s,h:false});
-let keep=false;
-let S={snd:true,last:6,dice:[die(6)],mod:0,mode:'sum',log:[],done:false,x:30},busy=false;
-const MODES={sum:'Sumar todos',max:'El mayor',min:'El menor'};
-const PRE=[['Parqués',{6:2}],['Generala',{6:5}],['D20',{20:1}],['Ventaja',{20:2},'max'],['Desventaja',{20:2},'min'],['Bola de fuego',{6:8}]];
-const total=()=>{const v=S.dice.map(d=>d.v);return (S.mode==='sum'?v.reduce((a,b)=>a+b,0):Math[S.mode](...v))+S.mod};
-const WORD=['','','Doble','Triple','Cuádruple','Quíntuple','Séxtuple'];
-function match(){
-  if(!S.done||S.dice.length<2||S.dice.length>6)return null;
-  const g={};S.dice.forEach(d=>{const k=d.s+'-'+d.v;(g[k]??={s:d.s,v:d.v,n:0}).n++});
-  const m=Object.values(g).filter(x=>x.n>1).sort((a,b)=>b.n-a.n||b.v-a.v);return m.length?m:null;
-}
-function party(m){
-  try{navigator.vibrate?.([60,50,120])}catch{}
-  chime(m[0].n);$('ban').classList.add('pop');document.querySelectorAll('.dob').forEach(e=>e.classList.add('pop'));
-  const c=['#ffd75e','#5cc3e8','#f58fb0','#fff3e0','#e9643b'];
-  for(let i=0;i<16+m[0].n*10;i++){const e=document.createElement('i');e.className='cf';e.style.background=c[i%5];
-    const a=Math.random()*6.283,q=110+Math.random()*190;
-    e.style.setProperty('--x',Math.cos(a)*q+'px');e.style.setProperty('--y',Math.sin(a)*q+60+'px');e.style.setProperty('--a',Math.random()*900+'deg');
-    $('felt').append(e);setTimeout(()=>e.remove(),1450)}
-}
-const sgn=m=>m?(m>0?' + ':' − ')+Math.abs(m):'';
-const name=()=>{const c={};S.dice.forEach(d=>c[d.s]=(c[d.s]||0)+1);return Object.entries(c).map(([s,n])=>n+'D'+s).join(' + ')+sgn(S.mod)+(S.mode==='sum'?'':', '+MODES[S.mode].toLowerCase())};
-function save(){try{localStorage.setItem('dados',JSON.stringify(S))}catch{}}
-function drawDice(roll){
-  const m=roll?null:match(),hit=d=>m?.some(x=>x.s===d.s&&x.v===d.v);
-  $('ban').className='';$('ban').textContent=m?'¡'+m.map((x,i)=>{const w=WORD[x.n]+' '+x.v;return i?w.toLowerCase():w}).join(' y ')+'!':'';
-  const n=S.dice.length,w=n<2?180:n<5?124:n<13?84:60;
-  $('dice').style.setProperty('--d',w+'px');
-  $('dice').innerHTML=S.dice.map((d,i)=>`<button class="die${hit(d)?' dob':''}" data-i="${i}" aria-pressed="${d.h}" aria-label="D${d.s}: ${d.v}${d.h?', guardado':''}"><span class="box"><span class="sh"></span><canvas width="${w*1.3*DPR}" height="${w*1.3*DPR}"></canvas></span><span>${d.h?'Guardado':'D'+d.s}</span></button>`).join('');
-  document.querySelectorAll('.die canvas').forEach((c,i)=>{const d=S.dice[i];paint(c,d.s,d.v,pose(d.s,d.v,d.w),w*DPR)});
-}
-function drawRes(){
-  $('sum').textContent=S.done?total():'–';
-  const nat=S.dice.length===1&&S.dice[0].s===20&&(S.dice[0].v===20?'¡20 natural! ':S.dice[0].v===1?'Pifia: 1 natural. ':'');
-  $('det').textContent=S.done?(nat||'')+name()+': '+S.dice.map(d=>d.v).join(S.mode==='sum'?' + ':', ')+sgn(S.mod):'Listo para lanzar '+name();
-}
-function row(s,x){const n=S.dice.filter(d=>d.s===s).length;
-  return `<div class="row">${art(s,s)}${x?`<label>D <input id="xs" type="number" inputmode="numeric" min="2" max="1000" value="${s}" aria-label="Número de caras"></label>`:`<span>D${s}</span>`}<button id="m${x?'x':s}" data-s="${s}" data-n="-1" aria-label="Quitar un D${s}" ${n&&S.dice.length>1?'':'disabled'}>−</button><b>${n}</b><button id="p${x?'x':s}" data-s="${s}" data-n="1" aria-label="Agregar un D${s}" ${S.dice.length<MAX?'':'disabled'}>+</button></div>`}
-function draw(){
-  const f=document.activeElement?.id;
-  drawDice();drawRes();
-  if(!S.dice.some(q=>q.s===S.last))S.last=S.dice.at(-1).s;
-  $('less').textContent='− Quitar D'+S.last;$('less').disabled=S.dice.length<2;
-  $('more').textContent='+ Agregar D'+S.last;$('more').disabled=S.dice.length>=MAX;
-  $('keep').disabled=!S.done;$('keep').setAttribute('aria-pressed',keep);
-  if(keep)$('det').textContent='Toca los dados que quieres guardar y luego lanza.';
-  $('types').innerHTML=STD.map(s=>row(s)).join('')+row(S.x,true);
-  document.querySelectorAll('.ic').forEach(c=>paint(c,+c.dataset.s,+c.dataset.v,pose(+c.dataset.s,+c.dataset.v),90));
-  $('snd').textContent=S.snd?'Sonido: sí':'Sonido: no';$('snd').setAttribute('aria-pressed',S.snd);
-  $('modes').innerHTML=Object.entries(MODES).map(([k,t])=>`<button id="o${k}" data-k="${k}" aria-pressed="${S.mode===k}">${t}</button>`).join('');
-  $('mod').textContent=S.mod>0?'+'+S.mod:S.mod<0?'−'+-S.mod:0;
-  $('log').innerHTML=S.log.length?S.log.map(l=>`<li><strong>${+l.t}</strong><span>${l.n}<small>${l.v.join(', ')}</small></span></li>`).join(''):'<li style="display:block"><p>Aquí quedan tus últimos 30 lanzamientos.</p></li>';
-  if(f)$(f)?.focus();save();
-}
-function roll(){
-  if(busy)return;
-  if(S.dice.every(d=>d.h)){$('det').textContent='Todos los dados están guardados. Usa «Guardar dados» para soltar alguno.';return}
-  busy=true;S.dice.forEach(d=>{if(!d.h){d.v=rnd(d.s);d.w=(Math.random()-.5)*.5}});S.done=true;
-  S.log.unshift({t:total(),n:name(),v:S.dice.map(d=>d.v)});S.log.length=Math.min(S.log.length,30);save();
-  $('go').disabled=true;$('sum').textContent='…';$('det').textContent='';drawDice(true);
-  tumble(()=>{busy=false;$('go').disabled=false;draw();const m=match();if(m)party(m)});
-}
-const act=(id,fn)=>$(id).addEventListener('click',e=>{if(busy)return;const b=e.target.closest('button');if(b){fn(b.dataset,b);draw()}});
-const add=s=>{if(S.dice.length<MAX)S.dice.push(die(s));S.dice.sort((a,b)=>a.s-b.s);S.last=s;S.done=false;keep=false;S.dice.forEach(q=>q.h=false)};
-$('felt').addEventListener('click',e=>{
-  if(busy||e.target.closest('.bar'))return;
-  const d=e.target.closest('.die');
-  if(keep&&d){const q=S.dice[d.dataset.i];q.h=!q.h;draw();return}
-  if(keep&&!e.target.closest('.go'))return;
-  keep=false;roll()});
-const del=s=>{const i=S.dice.findLastIndex(q=>q.s===s);if(i<0||S.dice.length<2)return;S.dice.splice(i,1);
-  if(!S.dice.some(q=>q.s===S.last))S.last=S.dice.at(-1).s;S.done=false;keep=false;S.dice.forEach(q=>q.h=false)};
-act('less',()=>del(S.last));act('more',()=>add(S.last));act('snd',()=>{S.snd=!S.snd});act('keep',()=>{keep=!keep});
-act('types',d=>{const s=+d.s;
-  if(d.n>0){add(s)}else{del(s)}
-  S.done=false;keep=false;S.dice.forEach(q=>q.h=false)});
-$('types').addEventListener('change',e=>{if(e.target.id==='xs'){S.x=Math.min(1000,Math.max(2,Math.round(+e.target.value)||30));draw()}});
-act('modes',d=>{S.mode=d.k});
-act('mm',()=>{S.mod=Math.max(-99,S.mod-1)});act('mp',()=>{S.mod=Math.min(99,S.mod+1)});
-act('clr',()=>{S.log=[]});
-act('reset',()=>{S.dice=[die(6)];S.last=6;keep=false;S.mod=0;S.mode='sum';S.done=false});
-$('pre').innerHTML=PRE.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
-act('pre',d=>{const [,c,m]=PRE[d.i];S.dice=Object.entries(c).flatMap(([s,n])=>Array.from({length:n},()=>die(+s)));S.last=S.dice[0].s;keep=false;S.mode=m||'sum';S.mod=0;S.done=false});
-addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!e.target.closest?.('button,input')){e.preventDefault();roll()}});
-const ok=o=>o&&Array.isArray(o.dice)&&o.dice.length&&Array.isArray(o.log)&&MODES[o.mode];
-document.fonts?.ready.then(()=>{if(!busy)draw()});
-function start(d){let o=d;if(!ok(o))try{o=JSON.parse(localStorage.getItem('dados'))}catch{}if(ok(o))S={...S,...o};draw()}
-start({});
-}
-</script>
+<section class="grid min-h-0 grid-cols-[minmax(0,1fr)_150px] gap-1.5 roomy:grid-cols-[minmax(0,1fr)_268px] roomy:gap-2 tall:contents" aria-label="Dados para lanzar">
+<div class="grid min-h-0 grid-cols-7 gap-1.5 roomy:gap-2 tall:-mx-4 tall:flex tall:scrollbar-none tall:gap-2 tall:overflow-x-auto tall:px-4" data-kinds></div>
+<button class="cursor-pointer bg-mango font-display text-3xl font-normal text-ink shadow-action active:translate-y-1.25 active:shadow-action-pressed aria-disabled:translate-y-0 aria-disabled:text-2xl roomy:aria-disabled:text-[2.5rem] tall:aria-disabled:text-[2rem] aria-disabled:shadow-action focus-visible:outline-4 focus-visible:outline-offset-3 focus-visible:outline-cream roomy:text-[2.5rem] tall:text-[2rem]" type="button" data-throw>Lanzar</button>
+</section>
 </body>
 </html>

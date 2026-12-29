@@ -21,13 +21,18 @@ describe('Tailwind styles', () => {
     }
   });
 
+  it('are linked by the dice', () => {
+    assert.match(readFileSync(join(ROOT, 'www/games/dice/index.html'), 'utf8'), /href="\.\.\/\.\.\/styles\/app\.css"/);
+    assert.ok(readFileSync(published, 'utf8').includes('#8e1b2e'));
+  });
+
   it('are linked by the home screen and carry the colours of the design', () => {
     assert.match(readFileSync(join(ROOT, 'www/index.html'), 'utf8'), /href="styles\/app\.css"/);
     for (const colour of ['#0c3b30', '#072a22', '#ffc145']) assert.ok(readFileSync(published, 'utf8').includes(colour), colour);
   });
 
   it('stay out of the games that bring their own', () => {
-    for (const id of ['match-3', 'ball-sort', 'memory', 'snakes-and-ladders', 'dice']) {
+    for (const id of ['match-3', 'ball-sort', 'memory', 'snakes-and-ladders']) {
       assert.doesNotMatch(readFileSync(join(ROOT, `www/games/${id}/index.html`), 'utf8'), /styles\/app\.css/, id);
     }
   });

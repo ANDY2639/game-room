@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { extname, join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { createDevServer } from '../scripts/dev-server.js';
+import { TYPES, createDevServer } from '../scripts/dev-server.js';
 import { reloadKind } from '../scripts/live-reload.js';
 
 describe('dev server', () => {
@@ -86,5 +86,13 @@ describe('reloadKind', () => {
   it('reloads the page unless every change is a stylesheet', () => {
     assert.equal(reloadKind(['a.css', 'b/c.css']), 'styles');
     assert.equal(reloadKind(['a.css', 'home.js']), 'page');
+  });
+});
+
+describe('published files', () => {
+  it('are all of a type the dev server knows', async () => {
+    const entries = await readdir(new URL('../www/', import.meta.url), { recursive: true, withFileTypes: true });
+    const extensions = new Set(entries.filter((entry) => entry.isFile()).map(({ name }) => extname(name)));
+    assert.deepEqual([...extensions].filter((extension) => !(extension in TYPES)), []);
   });
 });

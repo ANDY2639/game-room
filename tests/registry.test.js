@@ -34,6 +34,10 @@ describe('games registry', () => {
     }
   });
 
+  it('has only the dice turned on, for any game', () => {
+    assert.deepEqual(entries.filter(({ isReady }) => isReady).map(({ id, players }) => [id, players]), [['dice', 'Para cualquier juego']]);
+  });
+
   it('points ready games to an existing page', () => {
     for (const { id, path } of entries.filter((entry) => entry.isReady)) {
       const [page] = path.split('#');

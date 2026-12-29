@@ -1,6 +1,9 @@
 // A game that is not ready shows as "Pronto" and cannot be opened.
 const upcoming = (id, title, players) => ({ id, title, players, path: `games/${id}/index.html`, cover: `covers/${id}.svg`, isReady: false });
 
+// A game the owner has approved: its card opens it.
+const turnOn = (entry) => ({ ...entry, isReady: true });
+
 // A shortcut to one mode of a game that has several.
 const inMode = (entry, mode, players) => ({ ...entry, players, path: `${entry.path}#${mode}` });
 
@@ -31,6 +34,6 @@ export const CATEGORIES = [
   {
     id: 'tools',
     title: 'Herramientas',
-    games: [upcoming('dice', 'Dados', 'Para cualquier juego')],
+    games: [turnOn(upcoming('dice', 'Dados', 'Para cualquier juego'))],
   },
 ];

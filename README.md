@@ -2,7 +2,7 @@
 
 A collection of family games made to share one tablet, with games to play alone and games to play together. The screens are in Spanish.
 
-Work in progress: the home screen comes first, so every game shows as "Pronto" for now. Match-3, Ball Sort, Memoria del arrecife, Escaleras y serpientes and a dice roller are already in the repository. Parqués, Triqui, Damas and Cuatro en línea come next.
+Work in progress: the home screen and the 3D dice are ready, and every other game shows as "Pronto" for now. Match-3, Ball Sort, Memoria del arrecife and Escaleras y serpientes are already in the repository. Parqués, Triqui, Damas and Cuatro en línea come next.
 
 Every game lives in its own folder, so one can change or break without touching the rest. It is all plain HTML and JavaScript with Tailwind CSS, and nothing is loaded from other sites.
 
@@ -15,6 +15,7 @@ pnpm install   # for the tests and Tailwind
 pnpm dev       # http://localhost:8080, plus the address to open from the tablet on the same Wi-Fi
 pnpm test
 pnpm build:css # builds the Tailwind styles once; pnpm dev already does it on every save
+pnpm build:vendor # copies Three.js and cannon-es to www/vendor, after updating them
 ```
 
 With `pnpm dev`, saving a file updates every open browser, the tablet included. Style changes appear without reloading the page.
@@ -28,11 +29,12 @@ www/                 what gets published and packaged
   games/<id>/        one self-contained game per folder
   covers/<id>.svg    card art
   styles/app.css     built by Tailwind, never edited by hand
-  shared/            page defaults and the link back to the home screen
+  shared/            page defaults, the link back to the home screen and a DOM helper
+  vendor/            Three.js and cannon-es with their licences, never edited by hand
   fonts/             local fonts and their licences
 styles/app.css       Tailwind source: colours, type and card sizes of the design
 docs/design/         approved screens, exported from Claude Design
-scripts/             development server and CSS build
+scripts/             development server, CSS build and copy of the libraries
 tests/
 ```
 
@@ -43,7 +45,7 @@ tests/
 3. Add `www/covers/<id>.svg`, about 336 by 206.
 4. Register it in `www/src/games.js`. While `isReady` is false it shows as "Pronto" and cannot be opened.
 
-New games use Tailwind through `../../styles/app.css`. Match-3, Ball Sort, Memoria, Escaleras y serpientes and the dice came with their own styles and keep them.
+New games use Tailwind through `../../styles/app.css`. Add the game's folder as a `@source` in `styles/app.css`. Match-3, Ball Sort, Memoria and Escaleras y serpientes came with their own styles and keep them.
 
 `pnpm test` checks that every game in the folder follows these rules.
 

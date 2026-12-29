@@ -9,7 +9,7 @@ import { LIVE_RELOAD_PATH, addReloadClient, createLiveReload, reloadKind, watchF
 
 const DEFAULT_PORT = 8080;
 const HTML = 'text/html; charset=utf-8';
-const TYPES = {
+export const TYPES = {
   '.html': HTML,
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',

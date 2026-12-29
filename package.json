@@ -12,6 +12,7 @@
   "scripts": {
     "dev": "node scripts/dev-server.js",
     "build:css": "node scripts/build-css.js",
+    "build:vendor": "node scripts/copy-vendor.js",
     "test": "node --test \"tests/**/*.test.js\""
   },
   "devDependencies": {
@@ -19,5 +20,9 @@
     "jsdom": "^31.3.0",
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5"
+  },
+  "dependencies": {
+    "cannon-es": "^0.20.0",
+    "three": "^0.188.0"
   }
 }
