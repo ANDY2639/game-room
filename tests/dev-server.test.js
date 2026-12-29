@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
@@ -79,6 +79,19 @@ describe('dev server', () => {
 
   it('swaps the styles without reloading when only they change', async () => {
     assert.equal(await nextEvent(() => writeFile(join(folder, 'www/styles/app.css'), 'b{}')), 'styles');
+  });
+
+  it('reloads the page when a script or a folder is added, renamed or deleted', { timeout: 10_000 }, async () => {
+    const path = (name) => join(folder, 'www/styles', name);
+    const changes = {
+      'new script': () => writeFile(path('new.js'), 'export {};'),
+      'renamed script': () => rename(path('new.js'), path('renamed.js')),
+      'deleted script': () => rm(path('renamed.js')),
+      'new folder': () => mkdir(path('new')),
+      'renamed folder': () => rename(path('new'), path('renamed')),
+      'deleted folder': () => rm(path('renamed'), { recursive: true }),
+    };
+    for (const [name, change] of Object.entries(changes)) assert.equal(await nextEvent(change), 'page', name);
   });
 });
 

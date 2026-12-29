@@ -1,4 +1,5 @@
-import { watch } from 'node:fs';
+import { statSync, watch } from 'node:fs';
+import { join } from 'node:path';
 
 export const LIVE_RELOAD_PATH = '/live-reload';
 
@@ -35,13 +36,23 @@ export function createLiveReload() {
   };
 }
 
+function isFolder(path) {
+  try {
+    return statSync(path).isDirectory();
+  } catch {
+    return false; // Already deleted, or locked by Windows while it is being deleted.
+  }
+}
+
 // Calls back once per burst of changes, and returns a function that stops watching.
 export function watchFolders(folders, handleChanges) {
   const changedPaths = new Set();
   let timer;
 
-  const watchers = folders.map((folder) => watch(folder, { recursive: true }, (_event, path) => {
+  const watchers = folders.map((folder) => watch(folder, { recursive: true }, (event, path) => {
     if (!path) return;
+    // Windows also reports the folder that holds a changed file. What is added, renamed or deleted arrives as 'rename'.
+    if (event === 'change' && isFolder(join(folder, path))) return;
     changedPaths.add(path);
     clearTimeout(timer);
     timer = setTimeout(() => {
