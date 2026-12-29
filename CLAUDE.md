@@ -31,7 +31,7 @@ A collection of family games for one shared tablet, also installable on phones. 
 - Everything works offline.
 - One tablet, one screen: players take turns, with everything in view of everyone.
 - Tablet in landscape first (1280x800), then phones (390x844). Touch targets of at least 48px.
-- On-screen text in Spanish. Code, file names, comments, commits and docs in English.
+- On-screen text in Spanish. Everything else in English: see Naming.
 - Each game lives in `www/games/<id>/`, links back to the home screen and stands on its own.
 - A game can appear in several categories: they are shortcuts to the same game, optionally to one of its modes.
 
@@ -43,6 +43,19 @@ A collection of family games for one shared tablet, also installable on phones. 
 - Look: deep green ground, mango accent, cream text, square corners, Lilita One for titles and Nunito for the rest. Boards follow the traditional game: Parqués has curved lanes and rounded corners.
 - Home screen: rows by category that scroll sideways, with the next card peeking out and arrows at the sides. Order: play alone, play together, tools.
 - In games around the table, each player's panel sits at their own corner and is turned towards them.
+
+## Naming
+
+Every name is in English: files, folders, variables, functions, CSS tokens, data attributes, tests, branches and commits. Only the text a player reads is in Spanish. Parqués is a proper name, so its id is `parques`.
+
+- Files, folders, game ids and branches: `kebab-case` (`snakes-and-ladders`, `build-css.js`). Tests: `<subject>.test.js`.
+- Variables and functions: `camelCase`. Classes: `PascalCase`. Fixed constants: `UPPER_SNAKE_CASE`.
+- Functions start with a verb: `rollDice`, `movePawn`, `createBoard`. Event handlers start with `handle`.
+- Booleans read as a question: `isSafe`, `hasMoves`, `canRoll`.
+- Collections are plural (`players`), a single item is singular (`player`), counts end in `Count`.
+- CSS tokens: `--color-mango`, `--shadow-tile`. Data attributes: `data-player-name`. Storage keys: `<game-id>-<what>`, such as `parques-match`.
+- Say what it is, in full: no abbreviations, no single letters outside short callbacks and coordinates, no `data`, `info` or `temp`.
+- The five original games keep the names they came with, storage keys included.
 
 ## Way of working
 
