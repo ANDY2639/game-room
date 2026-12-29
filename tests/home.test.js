@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { beforeEach, describe, it } from 'node:test';
+import { JSDOM } from 'jsdom';
+import { renderCategories } from '../www/src/home.js';
+
+const ready = { id: 'chess', title: 'Ajedrez', players: '2', path: 'games/chess/index.html', cover: 'covers/chess.svg' };
+const upcoming = { id: 'go', title: 'Go <b>', players: '2', path: null, cover: 'covers/go.svg' };
+const categories = [
+  { id: 'together', title: 'Para jugar juntos', games: [ready, upcoming] },
+  { id: 'alone', title: 'Para jugar solo', games: [ready] },
+];
+
+describe('home screen', () => {
+  let root;
+
+  beforeEach(() => {
+    root = new JSDOM('<main></main>').window.document.querySelector('main');
+    renderCategories(root, categories);
+  });
+
+  it('shows one labelled row per category, in order', () => {
+    const rows = [...root.querySelectorAll('section')];
+    assert.deepEqual(rows.map((row) => row.querySelector('h2').textContent), ['Para jugar juntos', 'Para jugar solo']);
+    for (const row of rows) assert.equal(row.getAttribute('aria-labelledby'), row.querySelector('h2').id);
+  });
+
+  it('links a playable game to its page and tells how many play', () => {
+    const card = root.querySelector('a.card');
+    assert.equal(card.getAttribute('href'), ready.path);
+    assert.equal(card.querySelector('.card-title').textContent, 'Ajedrez');
+    assert.equal(card.querySelector('.card-players').textContent, '2');
+    assert.equal(card.querySelector('img').getAttribute('src'), ready.cover);
+  });
+
+  it('shows a game that is not built yet as "Pronto", without a link', () => {
+    const card = root.querySelector('.card-upcoming');
+    assert.equal(card.closest('a'), null);
+    assert.equal(card.querySelector('.card-players').textContent, 'Pronto');
+  });
+
+  it('writes titles as text, never as markup', () => {
+    assert.equal(root.querySelector('.card-upcoming .card-title').textContent, 'Go <b>');
+    assert.equal(root.querySelector('.card-title b'), null);
+  });
+
+  it('gives every row both arrows, named for what they do', () => {
+    for (const row of root.querySelectorAll('section')) {
+      assert.deepEqual([...row.querySelectorAll('button')].map((button) => button.getAttribute('aria-label')), ['Ver los juegos anteriores', 'Ver los juegos siguientes']);
+    }
+  });
+});

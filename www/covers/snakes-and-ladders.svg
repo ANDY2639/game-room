@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200">
+<defs><pattern id="mango" width="104" height="104" patternUnits="userSpaceOnUse"><path d="M0 0h104v104H0z" fill="#ffc145"></path><path d="M0 0h52v52H0zM52 52h52v52H52z" fill="#ffdc8c"></path></pattern></defs>
+<rect width="260" height="200" fill="url(#mango)"></rect>
+<g stroke="#7a4a21" stroke-width="9" stroke-linecap="round"><path d="M34 184 96 22M66 192l62-162"></path><path d="M44 158l32 9M56 127l32 9M68 96l32 9M80 65l32 9M92 34l32 9" stroke-width="7"></path></g>
+<path d="M210 34c-46 24 34 48-8 78s18 42-14 70" fill="none" stroke="#04201a" stroke-width="26" stroke-linecap="round"></path><path d="M210 34c-46 24 34 48-8 78s18 42-14 70" fill="none" stroke="#1f9d5a" stroke-width="19" stroke-linecap="round"></path>
+<ellipse cx="214" cy="30" rx="21" ry="16" fill="#1f9d5a" stroke="#04201a" stroke-width="4"></ellipse><circle cx="208" cy="25" r="4.500" fill="#fff6e0"></circle><circle cx="221" cy="25" r="4.500" fill="#fff6e0"></circle><circle cx="208" cy="26" r="2" fill="#04201a"></circle><circle cx="221" cy="26" r="2" fill="#04201a"></circle>
+</svg>

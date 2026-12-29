@@ -1,0 +1,43 @@
+/* Local copies, so every game works without a connection. */
+@font-face {
+  font-family: 'Lilita One';
+  font-weight: 400;
+  font-display: swap;
+  src: url('lilita-one-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nunito';
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url('nunito-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fredoka';
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('fredoka-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Figtree';
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('figtree-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Grenze';
+  font-weight: 500;
+  font-display: swap;
+  src: url('grenze-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Grenze';
+  font-weight: 700;
+  font-display: swap;
+  src: url('grenze-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Grenze';
+  font-weight: 800;
+  font-display: swap;
+  src: url('grenze-latin-800-normal.woff2') format('woff2');
+}

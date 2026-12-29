@@ -1,0 +1,30 @@
+/* The link that takes a player from any game back to the home screen. */
+.back-home {
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 52px;
+  height: 52px;
+  background: #072a22;
+  border: 2px solid #fff6e0;
+  color: #fff6e0;
+}
+
+.back-home svg {
+  display: block;
+  width: 26px;
+  height: 26px;
+}
+
+.back-home:focus-visible {
+  outline: 4px solid #ffc145;
+  outline-offset: 2px;
+}
+
+/* Puts the link beside a title that has no row of its own. */
+.back-home-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Damas, partida de 2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#fff6e0}a:hover{color:#ffc145}
+a:focus-visible,button:focus-visible{outline:4px solid #fff6e0;outline-offset:-4px}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; padding: 28px 24px 36px; background: #0c3b30; color: #fff6e0; font-family: Nunito, sans-serif; font-weight: 700; font-size: 17px; line-height: 1.3; display: grid; grid-template-columns: 228px 736px 228px; gap: 20px; overflow: hidden">
+
+<div style="display: flex; flex-direction: column; justify-content: space-between">
+<section style="transform: rotate(180deg); height: 330px; box-sizing: border-box; padding: 18px; background: {{red.bg}}; box-shadow: {{red.ring}}; color: {{red.ink}}; display: flex; flex-direction: column; justify-content: space-between">
+<h2 style="margin: 0; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 32px; line-height: 1.1">Jugador 1</h2>
+<div><p style="margin: 0 0 10px">Fichas comidas: {{red.count}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; min-height: 70px; align-content: flex-start"><sc-for list="{{red.taken}}" as="t" hint-placeholder-count="3"><span style="width: 27px; height: 27px; border-radius: 50%; background: #fff6e0; border: 2px solid #21160c; box-sizing: border-box"></span></sc-for></div></div>
+<p style="margin: 0; font-size: 20px; font-weight: 800; min-height: 52px">{{red.msg}}</p>
+</section>
+<nav style="display: grid; gap: 12px">
+<button type="button" onClick="{{reset}}" style="height: 72px; border: 0; background: #ffc145; color: #21160c; font-family: 'Lilita One', sans-serif; font-size: 23px; box-shadow: 0 6px 0 #b87a10; cursor: pointer; margin-bottom: 8px">Partida nueva</button>
+<a href="Main.dc.html" style="height: 56px; background: #145443; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 800; font-size: 18px"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M13 3l-8 8 8 8M5 11h15"></path></svg>Volver a la sala</a>
+</nav>
+</div>
+
+<div style="width: 736px; height: 736px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); gap: 0; box-shadow: 0 7px 0 #04201a">
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="64">
+<button type="button" aria-label="{{c.label}}" onClick="{{c.tap}}" style="border: 0; padding: 0; background: {{c.bg}}; display: grid; place-items: center; cursor: {{c.cursor}}">
+<sc-if value="{{c.piece}}" hint-placeholder-val="{{false}}"><span style="width: 68px; height: 68px; box-sizing: border-box; border-radius: 50%; border: 3px solid #21160c; background: {{c.color}}; box-shadow: {{c.shadow}}; display: grid; place-items: center"><sc-if value="{{c.king}}" hint-placeholder-val="{{false}}"><svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true"><path d="M4 28V6l9 9 7-13 7 13 9-9v22z" fill="#21160c"></path></svg></sc-if></span></sc-if>
+<sc-if value="{{c.target}}" hint-placeholder-val="{{false}}"><span style="width: 34px; height: 34px; border-radius: 50%; background: #ffc145; border: 3px solid #21160c"></span></sc-if>
+</button>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; justify-content: space-between">
+<section style="display: grid; gap: 14px">
+<h1 style="margin: 0; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 46px; line-height: 1">Damas</h1>
+<p style="margin: 0; color: #bcd8c6; font-size: 18px">Toca tu ficha y los puntos amarillos te muestran a dónde puede ir.</p>
+</section>
+<section style="height: 330px; box-sizing: border-box; padding: 18px; background: {{white.bg}}; box-shadow: {{white.ring}}; color: {{white.ink}}; display: flex; flex-direction: column; justify-content: space-between">
+<h2 style="margin: 0; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 32px; line-height: 1.1">Jugador 2</h2>
+<div><p style="margin: 0 0 10px">Fichas comidas: {{white.count}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; min-height: 70px; align-content: flex-start"><sc-for list="{{white.taken}}" as="t" hint-placeholder-count="3"><span style="width: 27px; height: 27px; border-radius: 50%; background: #ff5d47; border: 2px solid #21160c; box-sizing: border-box"></span></sc-for></div></div>
+<p style="margin: 0; font-size: 20px; font-weight: 800; min-height: 52px">{{white.msg}}</p>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+const SAMPLE = ['.r...r.r', 'r.r...r.', '...r...r', 'W...r...', '...w....', 'w.....w.', '.w...w..', 'w.w...w.'].join('').split('');
+const START = Array.from({ length: 64 }, (_, i) => {
+const row = i >> 3, dark = (row + i % 8) % 2 === 1;
+return dark && row < 3 ? 'r' : dark && row > 4 ? 'w' : '.';
+});
+const sideOf = (p) => (p === '.' ? null : p.toLowerCase());
+const isKing = (p) => p === 'R' || p === 'W';
+function movesFrom(b, i) {
+const p = b[i], row = i >> 3, col = i % 8, out = [];
+const rows = isKing(p) ? [-1, 1] : [p === 'r' ? 1 : -1];
+const at = (r, c) => (r < 0 || r > 7 || c < 0 || c > 7 ? null : r * 8 + c);
+for (const dr of rows) for (const dc of [-1, 1]) {
+const near = at(row + dr, col + dc), far = at(row + 2 * dr, col + 2 * dc);
+if (near === null) continue;
+if (b[near] === '.') out.push({ to: near, eats: null });
+else if (sideOf(b[near]) !== sideOf(p) && far !== null && b[far] === '.') out.push({ to: far, eats: near });
+}
+return out;
+}
+class Component extends DCLogic {
+state = { board: SAMPLE, turn: 'w', picked: 35, chain: false };
+options() {
+const { board, picked, chain } = this.state;
+if (picked === null) return [];
+return movesFrom(board, picked).filter((m) => !chain || m.eats !== null);
+}
+tap(i) {
+const { board, turn, picked, chain } = this.state;
+const move = this.options().find((m) => m.to === i);
+if (!move) { if (!chain && sideOf(board[i]) === turn) this.setState({ picked: i }); return; }
+const next = board.slice(), piece = board[picked], end = turn === 'r' ? 7 : 0;
+const crowned = (i >> 3) === end && !isKing(piece);
+next[i] = crowned ? piece.toUpperCase() : piece;
+next[picked] = '.';
+if (move.eats !== null) next[move.eats] = '.';
+const again = move.eats !== null && !crowned && movesFrom(next, i).some((m) => m.eats !== null);
+this.setState({ board: next, picked: again ? i : null, chain: again, turn: again ? turn : turn === 'r' ? 'w' : 'r' });
+}
+side(id, color) {
+const { board, turn, chain } = this.state;
+const other = id === 'r' ? 'w' : 'r';
+const left = (s) => board.filter((p) => sideOf(p) === s).length;
+const canMove = board.some((p, i) => sideOf(p) === turn && movesFrom(board, i).length > 0);
+const on = canMove ? turn === id : turn !== id, count = 12 - left(other);
+const msg = !canMove ? (on ? '¡Ganaste!' : 'Te quedaste sin jugadas') : on ? (chain ? '¡Sigue comiendo!' : 'Te toca') : 'Espera tu turno';
+return { msg, count, taken: Array.from({ length: count }, (_, k) => k), bg: on ? color : '#072a22', ring: on ? '0 0 0 5px #ffc145' : 'none', ink: on ? '#21160c' : '#bcd8c6' };
+}
+renderVals() {
+const { board, picked, turn } = this.state, targets = this.options().map((m) => m.to);
+return {
+red: this.side('r', '#ff8a78'), white: this.side('w', '#fff6e0'),
+reset: () => this.setState({ board: START, turn: 'w', picked: null, chain: false }),
+cells: board.map((p, i) => {
+const dark = ((i >> 3) + i % 8) % 2 === 1, red = sideOf(p) === 'r', piece = p !== '.', target = targets.includes(i);
+return { piece, target, king: isKing(p), color: red ? '#ff5d47' : '#fff6e0', shadow: '0 5px 0 ' + (red ? '#7d1a10' : '#b9a678') + (i === picked ? ', 0 0 0 7px #ffc145' : ''), bg: dark ? '#7a3b1e' : '#f3c98b', cursor: target || sideOf(p) === turn ? 'pointer' : 'default', label: 'Fila ' + ((i >> 3) + 1) + ', columna ' + (i % 8 + 1) + (piece ? (red ? ', ficha roja' : ', ficha blanca') : target ? ', puedes mover aquí' : ''), tap: () => this.tap(i) };
+}),
+};
+}
+}
+</script>
+</body>
+</html>

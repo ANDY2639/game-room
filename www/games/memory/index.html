@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Memoria del arrecife</title>
+<meta name="description" content="Juego de memoria con cartas de emojis y dos modos. En un jugador, 9 niveles que crecen de 4 a 36 cartas, pasando por mundos de animales, frutas, espacio y mar, contra el reloj y con récord guardado. En dos jugadores, se turnan para voltear cartas y gana quien encuentre más parejas, sin empates posibles. Las cartas de animales hacen su sonido al voltearlas y las frutas dicen su nombre al encontrar la pareja. También conocido como memorama, concentración o juego de parejas.">
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../../shared/base.css">
+<link rel="stylesheet" href="../../shared/back-home.css">
+<style>
+:root{color-scheme:light dark;
+--sea1:#38c6d9;--sea2:#0b7fa6;
+--sand:light-dark(#f6dfa8,#3a3024);--sand2:light-dark(#e9c886,#2a2219);
+--ink:light-dark(#0a2f40,#e8f7fb);--card:#fffaf0;
+--back1:#ff6b4a;--back2:#ff9a5a;--acc:#ffd23f;--p1:#ff6b4a;--p2:#3b7dd8;
+--panel:light-dark(rgba(255,255,255,.86),rgba(6,32,46,.86))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;
+background:linear-gradient(180deg,var(--sea1) 0%,var(--sea2) 72%,var(--sand2) 72%,var(--sand) 100%) fixed;background-color:var(--sea2);transition:background .6s}
+:root[data-theme=dark] body{filter:none}
+.wrap{max-width:820px;margin:0 auto;padding-block:20px 40px;
+padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{color:#fff;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+h1{font:700 clamp(32px,6vw,48px)/1.05 Fredoka,system-ui,sans-serif;margin:0;text-shadow:0 3px 0 rgba(0,40,60,.35)}
+header p{margin:4px 0 0;opacity:.95;font-weight:700}
+.mode{display:flex;background:rgba(0,30,45,.25);border-radius:14px;padding:4px;gap:4px}
+.mode button{background:transparent;color:#fff}
+.mode button[aria-pressed=true]{background:#fff;color:#0a2f40}
+#snd{padding:0 12px;font-size:20px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;
+background:var(--panel);border-radius:18px;padding:10px 14px;margin-bottom:12px}
+.stats{display:flex;flex-wrap:wrap;gap:18px;font-weight:700}
+.stats b{font:700 22px Fredoka,sans-serif;display:block;line-height:1.1}
+.stats small{font-size:13px;opacity:.75}
+button{font:600 16px Fredoka,system-ui,sans-serif;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 18px;color:#fff;background:var(--back1)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pl{display:flex;gap:10px;flex-wrap:wrap}
+.pl span{border-radius:14px;padding:6px 14px;border:3px solid transparent;font-weight:700;transition:.2s}
+.pl span b{font:700 24px Fredoka,sans-serif;margin-left:6px}
+.pl .on{border-color:currentColor;background:light-dark(#fff,rgba(255,255,255,.08));transform:scale(1.06)}
+#pa{color:var(--p1)}#pb{color:var(--p2)}
+.sz{display:flex;gap:6px;flex-wrap:wrap}
+.sz button{background:rgba(10,47,64,.1);color:var(--ink)}
+.sz button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.track{display:flex;gap:5px;margin:0 auto 16px;max-width:520px}
+.track i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.35)}
+.track i.d{background:var(--acc)}.track i.n{background:#fff}
+#board{display:grid;gap:clamp(6px,1.5vw,12px);perspective:900px;margin:0 auto;transition:max-width .3s}
+.c{position:relative;aspect-ratio:3/4;padding:0;background:none;border-radius:14px;min-height:0;container-type:inline-size}
+.in{position:absolute;inset:0;pointer-events:none;transition:transform .4s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.c.up .in,.c.ok .in{transform:rotateY(180deg)}
+.f,.b{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+box-shadow:0 4px 0 rgba(0,30,45,.28),0 8px 16px rgba(0,30,45,.16);display:grid;place-items:center;overflow:hidden}
+.b{background:radial-gradient(circle at 30% 25%,var(--back2),var(--back1) 70%)}
+.b::after{content:"";width:46%;aspect-ratio:1;border-radius:50%;border:4px solid rgba(255,255,255,.5);box-shadow:inset 0 0 0 6px rgba(255,255,255,.18)}
+.f{background:var(--card);transform:rotateY(180deg);font-size:56cqi;line-height:1}
+.c.ok .f{box-shadow:0 0 0 3px var(--acc),0 4px 0 rgba(0,30,45,.28)}
+.c.ok.p0 .f{box-shadow:0 0 0 4px var(--p1)}.c.ok.p1 .f{box-shadow:0 0 0 4px var(--p2)}
+.c.ok .f span{animation:pop .45s}
+.c.no .in{animation:shake .35s}
+@keyframes pop{50%{transform:scale(1.25)}}
+@keyframes shake{25%{transform:rotateY(180deg) translateX(-5px)}75%{transform:rotateY(180deg) translateX(5px)}}
+#ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(4,30,44,.55);padding:16px;z-index:5}
+#ov>div{background:var(--card);color:#0a2f40;border-radius:24px;padding:28px 24px;text-align:center;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+#ov .big{font-size:56px;line-height:1;margin-bottom:6px}
+#ov h2{font:700 32px/1.1 Fredoka,sans-serif;margin:0 0 8px}
+#ov p{margin:0 0 18px}
+.note{color:var(--ink);opacity:.8;font-size:14px;margin-top:18px;text-align:center}
+@media(prefers-reduced-motion:reduce){.in,body{transition:none}.c.ok .f span,.c.no .in{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="back-home-row"><a class="back-home" href="../../index.html" aria-label="Volver a la sala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M13 4l-8 8 8 8M5 12h15"/></svg></a><div><h1>Memoria del arrecife</h1><p id="world"></p></div></div>
+  <div class="mode" role="group" aria-label="Modo de juego"><button id="m1" data-m="1">1 jugador</button><button id="m2" data-m="2">2 jugadores</button><button id="snd" aria-label="Sonido de animales">🔊</button></div>
+</header>
+
+<div class="bar" id="bar1">
+  <div class="stats">
+    <span><small>Nivel</small><b id="lvl">1/9</b></span>
+    <span><small>Tiempo</small><b id="tm">0:00.0</b></span>
+    <span><small>Movimientos</small><b id="mv">0</b></span>
+    <span><small>Récord</small><b id="bs">—</b></span>
+  </div>
+  <button id="again">Reiniciar</button>
+</div>
+
+<div class="bar" id="bar2" hidden>
+  <div class="pl"><span id="pa">Jugador 1<b id="sa">0</b></span><span id="pb">Jugador 2<b id="sb">0</b></span></div>
+  <div class="sz" role="group" aria-label="Tamaño del tablero"><button id="z0" data-z="0">10</button><button id="z1" data-z="1">18</button><button id="z2" data-z="2">30</button></div>
+  <button id="again2">Nueva partida</button>
+</div>
+
+<div class="track" id="track"></div>
+<div id="board"></div>
+<p class="note" id="note"></p>
+</div>
+<div id="ov" hidden><div><div class="big" id="oe"></div><h2 id="oh"></h2><p id="op"></p><button id="ob"></button></div></div>
+
+<script>
+{
+const W={
+animales:{n:'Granja y selva',i:'🐶',a:'#7bd36b',b:'#2f8f4e',k:'#ff8a3d',e:['🐶','🐱','🐰','🦊','🐻','🐼','🐸','🐵','🦁','🐯','🐷','🐮','🐔','🐨','🐴','🐑','🦆','🐘','🦉','🐺']},
+frutas:{n:'Frutería',i:'🍓',a:'#ffb3c7',b:'#e0517a',k:'#7a4cd8',e:['🍎','🍌','🍇','🍓','🍉','🍍','🥝','🍒','🍑','🍋','🥥','🍐','🥕','🌽','🥭','🍊','🥑','🍅']},
+espacio:{n:'Espacio',i:'🚀',a:'#4a3f9a',b:'#120d3a',k:'#ffb627',e:['🚀','🛸','🌍','🌙','⭐','☄️','👽','🛰️','🌞','🔭','🌠','🌕','🌈','⚡','🌟','🌌','🌛','🌑']},
+mar:{n:'Arrecife',i:'🐠',a:'#38c6d9',b:'#0b7fa6',k:'#ff6b4a',e:['🐙','🦀','🐠','🐡','🐬','🐳','🦈','🐢','🦑','🦐','🐚','🦞','🐋','🐟','🦭','⚓','🌊','⛵','🏝️','🐧']},
+};
+W.fiesta={n:'Fiesta final',i:'🎉',a:'#ffcf3f',b:'#e8663a',k:'#3b7dd8',e:[].concat(W.animales.e,W.frutas.e,W.espacio.e,W.mar.e)};
+const LV=[[2,'animales'],[3,'animales'],[4,'frutas'],[6,'frutas'],[8,'espacio'],[10,'espacio'],[12,'mar'],[15,'mar'],[18,'fiesta']];
+const SZ=[5,9,15];
+const SOUND={'🐶':'¡Guau, guau!','🐱':'¡Miau!','🐰':'¡Ñic, ñic!','🦊':'¡Auuuu!','🐻':'¡Grrrr!','🐼':'¡Grrr!','🐸':'¡Croac, croac!','🐵':'¡U, u, a, a!','🦁':'¡Grrraaauuu!','🐯':'¡Grrraaau!','🐷':'¡Oinc, oinc!','🐮':'¡Muuuu!','🐔':'¡Cocorocó!','🐨':'¡Ñam, ñam!','🐬':'¡Iiic, iiic!','🐳':'¡Uuuuuuh!','🐋':'¡Uuuuuuh!','🦭':'¡Ar, ar, ar!','🐧':'¡Cuac, cuac!','🐴':'¡Iiiiih!','🐑':'¡Beeee!','🦆':'¡Cuac, cuac!','🐘':'¡Pruuuuu!','🦉':'¡Uh, uh!','🐺':'¡Auuuuu!'};
+let mute=false;try{mute=localStorage.getItem('mem-mute')==='1'}catch(e){}
+const FRUIT={'🍎':'Manzana','🍌':'Banano','🍇':'Uva','🍓':'Fresa','🍉':'Sandía','🍍':'Piña','🥝':'Kiwi','🍒':'Cereza','🍑':'Durazno','🍋':'Limón','🥥':'Coco','🍐':'Pera','🥕':'Zanahoria','🌽':'Maíz','🥭':'Mango','🍊':'Naranja','🥑':'Aguacate','🍅':'Tomate'};
+const TONE={'🐶':[[520,.12],[440,.16]],'🐱':[[700,.35,900]],'🐮':[[160,.7,140]],'🐸':[[220,.1],[200,.12]],'🐷':[[300,.12],[280,.14]],'🦁':[[140,.6,90]],'🐯':[[150,.5,100]],'🐻':[[120,.45,100]],'🐼':[[130,.4,110]],'🐔':[[600,.1],[800,.1],[1000,.3,700]],'🐵':[[500,.12],[500,.12],[700,.15],[700,.15]],'🦊':[[600,.6,900]],'🐰':[[1200,.06],[1300,.06]],'🐨':[[400,.12],[420,.12]]};
+let AC=null;
+function beep(e,t){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();let at=AC.currentTime;const seq=TONE[e]||[[660,.12],[880,.18]];for(const [f,d,f2] of seq){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(f,at);if(f2)o.frequency.linearRampToValueAtTime(f2,at+d);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.35,at+.02);g.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(g).connect(AC.destination);o.start(at);o.stop(at+d+.02);at+=d+.05}}catch(err){}}
+const hasTTS=()=>!!(window.speechSynthesis&&window.SpeechSynthesisUtterance&&speechSynthesis.getVoices().length);
+try{window.speechSynthesis&&speechSynthesis.getVoices();window.speechSynthesis&&speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{})}catch(e){}
+let unlocked=false;
+addEventListener('pointerdown',()=>{if(unlocked)return;unlocked=true;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}},{capture:true});
+function say(e,t){t=t||SOUND[e];if(mute||!t)return;if(!hasTTS()){beep(e,t);return}try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();speechSynthesis.resume();const u=new SpeechSynthesisUtterance(t);u.lang='es-CO';u.rate=1.05;u.pitch=1.4;const v=speechSynthesis.getVoices().find(v=>v.lang&&/^es[-_](CO|MX|US|419)/.test(v.lang))||speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('es'));if(v)u.voice=v;let ok=false;u.onstart=()=>{ok=true};u.onerror=()=>{if(!ok){ok=true;beep(e,t)}};setTimeout(()=>speechSynthesis.speak(u),40);setTimeout(()=>{if(!ok){ok=true;try{speechSynthesis.cancel()}catch(x){}beep(e,t)}},700)}catch(err){beep(e,t)}}
+function sndBtn(){const b=document.getElementById('snd');b.textContent=mute?'🔇':'🔊';b.setAttribute('aria-pressed',!mute)}
+const COLS={4:2,6:3,8:4,10:5,12:4,16:4,18:6,20:5,24:6,30:6,36:6};
+const $=id=>document.getElementById(id);
+const board=$('board');
+let st,lock=false,open=[],last=performance.now();
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const fmt=ms=>{const s=ms/1000;return Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0')};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const deal=(w,n)=>{let ids=shuffle(W[w].e.slice()).slice(0,n);if(ids.length<n)ids=ids.concat(shuffle(W.fiesta.e.filter(x=>!ids.includes(x))).slice(0,n-ids.length));return shuffle(ids.concat(ids))};
+function solo(){return{m:1,lv:0,w:LV[0][1],deck:deal(LV[0][1],LV[0][0]),ok:[],own:{},mv:0,ms:0,on:false,phase:'play'}}
+function duo(z){z=z??(load('mem-sz')??1);const ws=['animales','frutas','espacio','mar'];const w=ws[Math.random()*4|0];
+  return{m:2,z,w,deck:deal(w,SZ[z]),ok:[],own:{},sc:[0,0],turn:0,phase:'play'}}
+function paint(){
+  const w=W[st.w],r=document.documentElement.style;
+  r.setProperty('--sea1',w.a);r.setProperty('--sea2',w.b);r.setProperty('--back1',w.k);r.setProperty('--back2',w.k+'cc');
+  $('world').textContent=w.i+' Mundo: '+w.n;
+}
+function render(){
+  paint();
+  const c=COLS[st.deck.length]||6;
+  board.style.gridTemplateColumns=`repeat(${c},minmax(0,1fr))`;
+  board.style.maxWidth=Math.min(820,c*130)+'px';
+  board.innerHTML=st.deck.map((e,i)=>`<button class="c${st.ok.includes(i)?' ok':''}${st.own[i]!=null?' p'+st.own[i]:''}" id="c${i}" data-i="${i}" aria-label="Carta ${i+1}"><div class="in"><div class="b"></div><div class="f"><span>${e}</span></div></div></button>`).join('');
+  const s=st.m===1;
+  $('bar1').hidden=!s;$('bar2').hidden=s;$('track').hidden=!s;
+  $('m1').setAttribute('aria-pressed',s);$('m2').setAttribute('aria-pressed',!s);
+  if(s)$('track').innerHTML=LV.map((_,i)=>`<i class="${i<st.lv?'d':i===st.lv?'n':''}"></i>`).join('');
+  else document.querySelectorAll('.sz button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.z===st.z));
+  $('note').textContent=s?'Cada par de niveles abre un mundo nuevo. Los animales hacen su sonido y las frutas dicen su nombre. El reloj corre del nivel 1 al 9: gana el mejor tiempo.':'Se turnan para voltear dos cartas. Si aciertas, sigues jugando. Siempre hay un número impar de parejas, así que nunca hay empate.';
+  hud();
+}
+function hud(){
+  if(st.m===1){$('lvl').textContent=(st.lv+1)+'/'+LV.length;$('mv').textContent=st.mv;$('tm').textContent=fmt(st.ms);const b=load('mem-best2');$('bs').textContent=b?fmt(b):'—'}
+  else{$('sa').textContent=st.sc[0];$('sb').textContent=st.sc[1];$('pa').classList.toggle('on',st.turn===0);$('pb').classList.toggle('on',st.turn===1)}
+}
+function overlay(emoji,h,p,btn,fn){$('oe').textContent=emoji;$('oh').textContent=h;$('op').textContent=p;$('ob').textContent=btn;$('ob').onclick=fn;$('ov').hidden=false;$('ob').focus()}
+function show(){
+  $('ov').hidden=true;open=[];lock=false;render();
+  if(st.phase==='between')between();
+  if(st.phase==='won')st.m===1?won():duoEnd();
+}
+function start(d){st=d&&d.deck?d:(d&&d.m===2?duo(d.z):solo());show()}
+function flip(i){
+  if(lock||st.phase!=='play'||open.includes(i)||st.ok.includes(i))return;
+  if(st.m===1&&!st.on){st.on=true;last=performance.now()}
+  const el=$('c'+i);el.classList.add('up');el.setAttribute('aria-label',st.deck[i]);open.push(i);say(st.deck[i]);
+  if(open.length<2)return;
+  const [a,b]=open;
+  if(st.m===1)st.mv++;
+  if(st.deck[a]===st.deck[b]){
+    st.ok.push(a,b);open=[];
+    if(FRUIT[st.deck[a]])say(null,'¡'+FRUIT[st.deck[a]]+'!');
+    if(st.m===2){st.sc[st.turn]++;st.own[a]=st.own[b]=st.turn}
+    [a,b].forEach(x=>{const e=$('c'+x);e.classList.add('ok');if(st.m===2)e.classList.add('p'+st.turn)});
+    hud();
+    if(st.ok.length===st.deck.length){st.on=false;setTimeout(()=>{
+      if(st.m===2){st.phase='won';duoEnd()}
+      else{st.phase=st.lv===LV.length-1?'won':'between';st.phase==='won'?won():between()}},500)}
+  }else{
+    lock=true;hud();
+    setTimeout(()=>[a,b].forEach(x=>$('c'+x).classList.add('no')),380);
+    setTimeout(()=>{[a,b].forEach(x=>{const e=$('c'+x);e.classList.remove('up','no');e.setAttribute('aria-label','Carta '+(x+1))});open=[];lock=false;
+      if(st.m===2){st.turn=1-st.turn;hud()}},900);
+  }
+}
+function between(){
+  const [n,w]=LV[st.lv+1],nw=w!==st.w;
+  overlay(nw?W[w].i:'🎉','¡Nivel '+(st.lv+1)+' listo!',`Llevas ${fmt(st.ms)}. `+(nw?`¡Nuevo mundo desbloqueado: ${W[w].n}! `:'')+`El siguiente tablero tiene ${n*2} cartas.`,'Siguiente nivel',()=>{
+    st.lv++;st.w=w;st.deck=deal(w,n);st.ok=[];st.phase='play';show();
+  });
+}
+function won(){
+  const b=load('mem-best2');const rec=!b||st.ms<b;
+  if(rec&&!st.saved){save('mem-best2',st.ms);st.saved=true}
+  hud();
+  overlay('🏆','¡Terminaste los 9 niveles!',`Tiempo total ${fmt(st.ms)} con ${st.mv} movimientos.`+(rec?' ¡Nuevo récord!':` Récord: ${fmt(b)}.`),'Jugar otra vez',()=>start());
+}
+function duoEnd(){
+  const [x,y]=st.sc;
+  overlay(x===y?'🤝':'🏆',x===y?'¡Empate!':`¡Gana Jugador ${x>y?1:2}!`,`Jugador 1: ${x} parejas · Jugador 2: ${y} parejas.`,'Otra partida',()=>start({m:2,z:st.z}));
+}
+board.addEventListener('click',e=>{const c=e.target.closest('.c');if(c)flip(+c.dataset.i)});
+$('again').onclick=()=>start();
+sndBtn();$('snd').onclick=e=>{e.stopPropagation();mute=!mute;try{localStorage.setItem('mem-mute',mute?'1':'0')}catch(err){}sndBtn();if(!mute)say('🐶')};
+$('again2').onclick=()=>start({m:2,z:st.z});
+document.querySelector('.mode').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;const m=+b.dataset.m;if(m!==st.m){save('mem-mode',m);start({m})}});
+document.querySelector('.sz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;save('mem-sz',+b.dataset.z);start({m:2,z:+b.dataset.z})});
+(function loop(t){if(st&&st.m===1&&st.on&&st.phase==='play'){st.ms+=t-last;$('tm').textContent=fmt(st.ms)}last=t;requestAnimationFrame(loop)})(performance.now());
+// The home screen asks for a mode in the address: #solo or #duo.
+const asked={'#solo':1,'#duo':2}[location.hash];
+start({m:asked??load('mem-mode')??1});
+}
+</script>
+</body>
+</html>

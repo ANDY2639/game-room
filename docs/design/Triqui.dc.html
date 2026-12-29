@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Triqui, partida de 2</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#fff6e0}a:hover{color:#ffc145}
+a:focus-visible,button:focus-visible{outline:4px solid #fff6e0;outline-offset:3px}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; padding: 28px 24px 36px; background: #0c3b30; color: #fff6e0; font-family: Nunito, sans-serif; font-weight: 700; font-size: 17px; line-height: 1.3; display: grid; grid-template-columns: 228px 736px 228px; gap: 20px; overflow: hidden">
+
+<div style="display: flex; flex-direction: column; justify-content: space-between">
+<section style="transform: rotate(180deg); height: 330px; box-sizing: border-box; padding: 18px; background: {{o.bg}}; box-shadow: {{o.ring}}; color: {{o.ink}}; display: flex; flex-direction: column; justify-content: space-between">
+<h2 style="margin: 0; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 32px; line-height: 1.1">Jugador 1</h2>
+<svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="42" fill="none" stroke="{{o.mark}}" stroke-width="24"></circle></svg>
+<p style="margin: 0; font-size: 20px; font-weight: 800; min-height: 26px">{{o.msg}}</p>
+</section>
+<nav style="display: grid; gap: 12px">
+<button type="button" onClick="{{reset}}" style="height: 72px; border: 0; background: #ffc145; color: #21160c; font-family: 'Lilita One', sans-serif; font-size: 23px; box-shadow: 0 6px 0 #b87a10; cursor: pointer; margin-bottom: 8px">Otra partida</button>
+<a href="Main.dc.html" style="height: 56px; background: #145443; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 800; font-size: 18px"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M13 3l-8 8 8 8M5 11h15"></path></svg>Volver a la sala</a>
+</nav>
+</div>
+
+<div style="width: 736px; height: 736px; background: #fff6e0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 14px; box-shadow: 0 7px 0 #04201a">
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="9">
+<button type="button" aria-label="{{c.label}}" onClick="{{c.play}}" style="border: 0; padding: 0; background: {{c.bg}}; display: grid; place-items: center; cursor: pointer">
+<sc-if value="{{c.x}}" hint-placeholder-val="{{false}}"><svg width="160" height="160" viewBox="0 0 160 160" aria-hidden="true"><path d="M28 28l104 104M132 28L28 132" stroke="{{c.xInk}}" stroke-width="34" stroke-linecap="square"></path></svg></sc-if>
+<sc-if value="{{c.o}}" hint-placeholder-val="{{false}}"><svg width="160" height="160" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="58" fill="none" stroke="{{c.oInk}}" stroke-width="34"></circle></svg></sc-if>
+</button>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; justify-content: space-between">
+<section style="display: grid; gap: 14px">
+<h1 style="margin: 0; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 46px; line-height: 1">Triqui</h1>
+<div role="img" aria-label="Marcador de partidas ganadas" style="background: #072a22; padding: 16px; display: grid; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center"><svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="14" fill="none" stroke="#ff8a78" stroke-width="9"></circle></svg><span style="font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 44px; line-height: 1">{{scoreO}}</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center"><svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><path d="M9 9l24 24M33 9L9 33" stroke="#ffc145" stroke-width="9" stroke-linecap="square"></path></svg><span style="font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 44px; line-height: 1">{{scoreX}}</span></div>
+</div>
+</section>
+<section style="height: 330px; box-sizing: border-box; padding: 18px; background: {{x.bg}}; box-shadow: {{x.ring}}; color: {{x.ink}}; display: flex; flex-direction: column; justify-content: space-between">
+<h2 style="margin: 0; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 32px; line-height: 1.1">Jugador 2</h2>
+<svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><path d="M24 24l72 72M96 24L24 96" stroke="{{x.mark}}" stroke-width="24" stroke-linecap="square"></path></svg>
+<p style="margin: 0; font-size: 20px; font-weight: 800; min-height: 26px">{{x.msg}}</p>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const winnerLine = (b) => LINES.find(([i, j, k]) => b[i] && b[i] === b[j] && b[i] === b[k]) || null;
+class Component extends DCLogic {
+state = { board: ['X', '', 'O', '', 'X', '', '', '', 'O'], turn: 'X', first: 'X', score: { X: 2, O: 1 } };
+play(i) {
+const { board, turn, score } = this.state;
+if (board[i] || winnerLine(board)) return;
+const next = board.map((v, k) => (k === i ? turn : v));
+const won = winnerLine(next);
+this.setState({ board: next, turn: turn === 'X' ? 'O' : 'X', score: won ? { ...score, [turn]: score[turn] + 1 } : score });
+}
+reset() {
+const first = this.state.first === 'X' ? 'O' : 'X';
+this.setState({ board: Array(9).fill(''), turn: first, first });
+}
+side(id, color) {
+const { board, turn } = this.state;
+const line = winnerLine(board), winner = line && board[line[0]], full = board.every(Boolean);
+const on = winner ? winner === id : !full && turn === id;
+const msg = winner ? (winner === id ? '¡Ganaste!' : 'Casi, pide revancha') : full ? 'Empate' : on ? 'Te toca' : 'Espera tu turno';
+return { msg, bg: on ? color : '#072a22', ring: on ? '0 0 0 5px #fff6e0' : 'none', ink: on ? '#21160c' : '#bcd8c6', mark: on ? '#21160c' : color };
+}
+renderVals() {
+const { board, score } = this.state, line = winnerLine(board) || [];
+return {
+x: this.side('X', '#ffc145'), o: this.side('O', '#ff8a78'), scoreX: score.X, scoreO: score.O, reset: () => this.reset(),
+cells: board.map((v, i) => {
+const hit = line.includes(i);
+return { x: v === 'X', o: v === 'O', bg: hit ? (v === 'X' ? '#ffc145' : '#ff8a78') : '#5b2a86', xInk: hit ? '#21160c' : '#ffc145', oInk: hit ? '#21160c' : '#ff8a78', label: 'Casilla ' + (i + 1) + (v ? ', ' + v : ', vacía'), play: () => this.play(i) };
+}),
+};
+}
+}
+</script>
+</body>
+</html>

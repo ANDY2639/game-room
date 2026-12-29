@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 200">
+<defs><pattern id="madera" width="104" height="104" patternUnits="userSpaceOnUse"><path d="M0 0h104v104H0z" fill="#f3c98b"></path><path d="M52 0h52v52H52zM0 52h52v52H0z" fill="#7a3b1e"></path></pattern></defs>
+<rect width="260" height="200" fill="url(#madera)"></rect>
+<g stroke="#21160c" stroke-width="3"><circle cx="78" cy="28" r="20" fill="#7d1a10"></circle><circle cx="78" cy="24" r="20" fill="#ff5d47"></circle><circle cx="182" cy="28" r="20" fill="#7d1a10"></circle><circle cx="182" cy="24" r="20" fill="#ff5d47"></circle><circle cx="130" cy="82" r="20" fill="#7d1a10"></circle><circle cx="130" cy="78" r="20" fill="#ff5d47"></circle><circle cx="78" cy="134" r="20" fill="#b9a678"></circle><circle cx="78" cy="130" r="20" fill="#fff6e0"></circle><circle cx="234" cy="186" r="20" fill="#b9a678"></circle><circle cx="234" cy="182" r="20" fill="#fff6e0"></circle></g>
+<path d="M67 138v-14l6 5 5-8 5 8 6-5v14z" fill="#b87a10"></path>
+</svg>
