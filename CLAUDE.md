@@ -34,12 +34,20 @@ A collection of family games for one shared tablet, also installable on phones. 
 - Each game lives in `www/games/<id>/`, links back to the home screen and stands on its own.
 - A game can appear in several categories: they are shortcuts to the same game, optionally to one of its modes.
 
+## Design
+
+- The source of truth is the "Game Room" project in Claude Design: a Home page with only the home screen, and one page per game. Never start a separate design for a game.
+- Design before code: the owner approves a game's screens first, then they are exported to `docs/design/` and built from there.
+- Colours, fonts and shadows are the tokens in `styles/app.css`. Use them through Tailwind classes; add a token rather than a loose value.
+- Look: deep green ground, mango accent, cream text, square corners, Lilita One for titles and Nunito for the rest. Boards follow the traditional game: Parqués has curved lanes and rounded corners.
+- Home screen: rows by category that scroll sideways, with the next card peeking out and arrows at the sides. Order: play alone, play together, tools.
+- In games around the table, each player's panel sits at their own corner and is turned towards them.
+
 ## Way of working
 
 - TDD, always: write the failing test, see it fail, write the code. Tests check behaviour, not implementation.
 - Clean code: small functions, clear names, no duplication, no dead code. Rules stay separate from the screen.
 - Keep dependencies few and on their latest stable version. Check the current docs before using a library's API.
-- Design before code: a new game gets its own page in the Game Room design, and the approved screens are exported to `docs/design/`.
 - Run `npm test` before every commit. `main` stays green.
 - Conventional commits, authored with the owner's git identity.
 
