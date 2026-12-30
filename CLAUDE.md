@@ -68,7 +68,7 @@ A game is on when its entry in `www/src/games.js` has `isReady: true`. Never tur
 
 ## Naming
 
-Every name is in English: files, folders, variables, functions, CSS tokens, data attributes, tests, branches and commits. Only the text a player reads is in Spanish. Parqués is a proper name, so its id is `parques`.
+Every name is in English: files, folders, variables, functions, CSS tokens, data attributes, tests, branches and commits. Only the text a player reads is in Spanish, except the name of the app, Game Room, which is the same everywhere. Parqués is a proper name, so its id is `parques`.
 
 - Files, folders, game ids and branches: `kebab-case` (`snakes-and-ladders`, `build-css.js`). Tests: `<subject>.test.js`.
 - Variables and functions: `camelCase`. Classes: `PascalCase`. Fixed constants: `UPPER_SNAKE_CASE`.

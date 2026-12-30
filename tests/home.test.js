@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, it } from 'node:test';
 import { JSDOM } from 'jsdom';
 import { renderCategories } from '../www/src/home.js';
@@ -47,5 +48,14 @@ describe('home screen', () => {
     for (const row of root.querySelectorAll('section')) {
       assert.deepEqual([...row.querySelectorAll('button')].map((button) => button.getAttribute('aria-label')), ['Ver los juegos anteriores', 'Ver los juegos siguientes']);
     }
+  });
+});
+
+describe('home page', () => {
+  it('goes by the name of the app, in English, on a page in Spanish', () => {
+    const { document } = new JSDOM(readFileSync(new URL('../www/index.html', import.meta.url), 'utf8')).window;
+    const heading = document.querySelector('h1');
+    assert.deepEqual([document.title, heading.textContent], ['Game Room', 'Game Room']);
+    assert.deepEqual([document.documentElement.lang, heading.lang], ['es', 'en']);
   });
 });
