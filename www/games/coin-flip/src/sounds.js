@@ -1,3 +1,4 @@
+import { createSpeaker } from '../../../shared/speaker.js';
 import { countSides } from './coins.js';
 import { FLIGHT_MS, STAGGER_MS } from './timing.js';
 
@@ -20,28 +21,7 @@ function findMelody(sides) {
 }
 
 export function createSounds({ createContext, isStill }) {
-  let context = null;
-  let output;
-  let isMuted = false;
-
-  // Browsers only allow sound after a tap, so this waits for the first flip.
-  const wakeUp = () => {
-    if (!context) {
-      const created = createContext();
-      output = created.createGain();
-      output.connect(created.destination);
-      context = created;
-    }
-    context.resume();
-  };
-
-  const createTone = (pitch, at, length) => {
-    const tone = context.createOscillator();
-    const volume = context.createGain();
-    tone.frequency.value = pitch;
-    tone.connect(volume).connect(output);
-    return { tone, volume: volume.gain, play: () => { tone.start(at); tone.stop(at + length); } };
-  };
+  const { setMuted, play: playSounds, createTone } = createSpeaker(createContext);
 
   const playRing = (at, { volume: loudest, pitch }) => {
     RING_RATIOS.forEach((ratio, index) => {
@@ -72,9 +52,9 @@ export function createSounds({ createContext, isStill }) {
     for (const { delay, volume, pitch } of [{ delay: 0, ...LANDING }, ...bounces]) playRing(at + delay, { volume: volume * softness, pitch });
   };
 
-  const playFlight = (sides) => {
+  const playFlight = (sides, now) => {
     const isShort = isStill();
-    const start = context.currentTime + 0.02;
+    const start = now + 0.02;
     const firstLanding = start + (isShort ? 0.1 : FLIGHT_MS / 1000);
     const lastLanding = firstLanding + ((sides.length - 1) * STAGGER_MS) / 1000;
     const melodyStart = lastLanding + (isShort ? 0.15 : 0.55);
@@ -84,18 +64,7 @@ export function createSounds({ createContext, isStill }) {
   };
 
   return {
-    setMuted(value) {
-      isMuted = value;
-      if (output) output.gain.value = isMuted ? 0 : 1;
-    },
-    playFlip(sides) {
-      if (isMuted) return;
-      try {
-        wakeUp();
-        playFlight(sides);
-      } catch {
-        // Without audio the game goes on in silence.
-      }
-    },
+    setMuted,
+    playFlip: (sides) => playSounds((now) => playFlight(sides, now)),
   };
 }

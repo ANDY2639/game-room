@@ -1,3 +1,4 @@
+import { createSafeStorage } from '../../../shared/storage.js';
 import { COIN_COUNTS, isSide, LATEST_LIMIT, NO_THROWS } from './coins.js';
 
 const SETTINGS_KEY = 'coin-flip-settings';
@@ -6,22 +7,8 @@ const THROWS_KEY = 'coin-flip-throws';
 const isCount = (value) => Number.isSafeInteger(value) && value >= 0;
 const isThrow = (sides) => Array.isArray(sides) && COIN_COUNTS.includes(sides.length) && sides.every(isSide);
 
-// Anything can be found in the browser's storage, and it can also refuse to work: never let that stop the game.
 export function createStorage(localStorage) {
-  const read = (key) => {
-    try {
-      return JSON.parse(localStorage.getItem(key));
-    } catch {
-      return null;
-    }
-  };
-  const write = (key, value) => {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch {
-      // The game goes on, it only forgets.
-    }
-  };
+  const { read, write } = createSafeStorage(localStorage);
 
   return {
     load() {
