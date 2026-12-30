@@ -5,7 +5,7 @@ A collection of family games for one shared tablet, also installable on phones. 
 ## Roadmap
 
 1. Done and approved: the home screen, with every category and card. Games not turned on show as "Pronto" and cannot be opened.
-2. Now: the tools row, in this order: dice, coin flip, turns.
+2. Done and approved: the tools row, in this order: dice, coin flip, turns.
 
    Done and approved: the 3D dice simulator, built with Three.js and cannon-es (approved), bundled in the project:
    - The tray takes most of the screen, with room left for the controls.
@@ -18,11 +18,11 @@ A collection of family games for one shared tablet, also installable on phones. 
 
    Done and approved: the coin flip (`coin-flip`, "Cara o sello"), with 1, 2 or 3 coins, side by side in landscape and stacked on a phone in portrait. `docs/design/coin-*` shows a single coin.
 
-   Next: the turn picker (`turns`, "Turnos"). Design approved; `docs/design/turns-start.dc.html` is interactive and holds the logic:
+   Done and approved: the turn picker (`turns`, "Turnos"). `docs/design/turns-start.dc.html` is interactive and holds the logic:
    - Mode "¿Quién empieza?": the light jumps between fingers and picks one person.
    - Mode "Orden de turnos": every finger gets a random number, from 1 to the last.
    - 2 to 10 fingers, placed anywhere. Lifting or adding a finger restarts the countdown.
-3. Turn the games on one by one, each approved by the owner. Escaleras y serpientes is done and approved. Match-3, Ball Sort and Memoria are already in `www/games/`; Parqués, Triqui, Damas and Cuatro en línea are still to be designed and built, Parqués first.
+3. Now: turn the games on one by one, each approved by the owner. Escaleras y serpientes is done and approved. Match-3, Ball Sort and Memoria are already in `www/games/`; Parqués, Triqui, Damas and Cuatro en línea are still to be designed and built, Parqués first.
 4. Shared players and a ranking across all games. Players are set up once from the home screen (Jugadores, up to 6) and saved with their turn order. Games played in turns, such as Escaleras y serpientes and Parqués, start with that order. Show the turn number and the name; without a name, "Jugador 1", "Jugador 2"… Design approved; `docs/design/players-start.dc.html` is interactive: each player has a colour and a name, and puts a finger on their own colour to draw the order. The home design has the "Jugadores" and "Quién ha ganado más" buttons in its header; the code does not have them yet. Each game keeps its own saved data, apart from every other; the players and the wins of all games live in one shared store of their own, and each game adds its winner there. The wins Escaleras y serpientes already keeps should be carried over.
 5. Set up, first release pending: Capacitor and the GitHub Actions workflows that publish the website and build the APK for tablet and phone. Day to day, everything is tried in the browser with `pnpm dev`.
 

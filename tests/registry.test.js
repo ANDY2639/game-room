@@ -39,6 +39,7 @@ describe('games registry', () => {
       ['snakes-and-ladders', '2 a 6'],
       ['dice', 'Para cualquier juego'],
       ['coin-flip', 'Para cualquier juego'],
+      ['turns', '2 a 10'],
     ]);
   });
 
@@ -52,12 +53,12 @@ describe('games registry', () => {
 });
 
 describe('tools row', () => {
-  it('offers the dice and the coin, then the turns, still to come', () => {
+  it('offers the dice, the coin and the turns, in that order', () => {
     const { games: tools } = CATEGORIES.find(({ id }) => id === 'tools');
     assert.deepEqual(tools.map(({ id, title, players, isReady }) => ({ id, title, players, isReady })), [
       { id: 'dice', title: 'Dados', players: 'Para cualquier juego', isReady: true },
       { id: 'coin-flip', title: 'Cara o sello', players: 'Para cualquier juego', isReady: true },
-      { id: 'turns', title: 'Turnos', players: '2 a 10', isReady: false },
+      { id: 'turns', title: 'Turnos', players: '2 a 10', isReady: true },
     ]);
   });
 });

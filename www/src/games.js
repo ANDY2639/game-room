@@ -37,7 +37,7 @@ export const CATEGORIES = [
     games: [
       turnOn(upcoming('dice', 'Dados', 'Para cualquier juego')),
       turnOn(upcoming('coin-flip', 'Cara o sello', 'Para cualquier juego')),
-      upcoming('turns', 'Turnos', '2 a 10'),
+      turnOn(upcoming('turns', 'Turnos', '2 a 10')),
     ],
   },
 ];
