@@ -70,10 +70,10 @@ describe('match', () => {
     const traps = { 3: { type: 'bonus', to: 7 }, 9: { type: 'back', to: 4 } };
     app = resumeMatch({ table: saveMatch({ jumps: { 7: 30 }, traps }) });
     await turnOf('Ana');
-    assert.doesNotMatch(app.text('#board'), /buff|casilla/i);
+    assert.doesNotMatch(app.text('#board'), /ayuda|trampa|casilla/i);
     app.click('#roll');
-    await sign('Te regala 4 casillas más');
-    assert.match(app.text('#shout'), /Buff/);
+    await sign('Avanzas 4 casillas');
+    assert.match(app.text('#shout'), /¡Ayuda!/);
     await turnOf('Luis');
     assert.equal(rows()[0], 'Ana Casilla 30');
   });
@@ -83,7 +83,7 @@ describe('match', () => {
     await turnOf('Ana');
     app.click('#roll');
     await advanceUntil(() => app.texts('#pops .pop').includes('1'));
-    await sign('Te regala 4 casillas más');
+    await sign('Avanzas 4 casillas');
     await sign('¡Wiuuu!');
     await turnOf('Luis');
     assert.equal(rows()[0], 'Ana Casilla 30');
@@ -105,7 +105,7 @@ describe('match', () => {
     await turnOf('Ana');
     assert.equal(wearing(), 0);
     app.click('#roll');
-    await sign('Te salva del próximo debuff');
+    await sign('Te salva de la próxima trampa');
     await turnOf('Luis');
     assert.equal(wearing(), 1);
     assert.equal(app.findAll('#list .shielded').length, 1, 'it is on the list too');
@@ -113,7 +113,7 @@ describe('match', () => {
     await turnOf('Ana');
     app.click('#roll');
     await sign('Retrocedes 5 casillas');
-    await sign('Te protegió del debuff');
+    await sign('Te protegió de la trampa');
     assert.equal(wearing(), 0, 'it bursts before the sign');
     await turnOf('Luis');
     assert.equal(rows()[0], 'Ana Casilla 6');
@@ -228,10 +228,36 @@ describe('match', () => {
     assert.deepEqual(app.findAll('#seats input').map((input) => input.value), ['Ana', 'Sol']);
   });
 
+  it('shows the wins under the result, and in the options once it is left or played again', async () => {
+    app = resumeMatch({ table: saveMatch({ positions: [97, 0] }) });
+    app.click('#roll');
+    await advanceUntil(() => app.isVisible('#again'));
+    assert.ok(app.isVisible('#wins'));
+    app.click('#again');
+    assert.ok(app.isVisible('#game') && !app.isVisible('#wins'));
+    app.click('#quit');
+    app.click('#quit');
+    app.click('#openOptions');
+    assert.deepEqual(app.texts('#ranking span'), ['Ana', 'Luis']);
+    assert.ok(app.isVisible('#wins'));
+  });
+
+  it('never says buff or debuff to a player', async () => {
+    const assertPlainWords = () => assert.doesNotMatch(app.allWords(), /buff/i);
+    app = openApp();
+    assertPlainWords();
+    app = resumeMatch({ table: saveMatch({ traps: { 3: { type: 'bonus', to: 7 } } }) });
+    assertPlainWords();
+    await turnOf('Ana');
+    app.click('#roll');
+    await sign('¡Ayuda!');
+    assertPlainWords();
+  });
+
   it('leaves nothing of an abandoned match in the next one', async () => {
     app = resumeMatch({ table: saveMatch({ traps: { 3: { type: 'bonus', to: 60 } }, positions: [0, 1] }) });
     app.click('#roll');
-    await sign('Te regala');
+    await sign('Avanzas');
     app.click('#quit');
     app.click('#quit');
     await advance(TURN_LIMIT_MS);

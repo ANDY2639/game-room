@@ -7,6 +7,7 @@ import { createMatch } from './match.js';
 import { createPendingScreen } from './pending-screen.js';
 import { createPlayPanel } from './play-panel.js';
 import { playersForRematch } from './roster.js';
+import { createScreens } from './screens.js';
 import { createSettingsScreen } from './settings-screen.js';
 import { createSetupScreen } from './setup-screen.js';
 import { createSounds } from './sounds.js';
@@ -16,10 +17,10 @@ import { createTurnAnimation } from './turn-animation.js';
 import { createVibrator } from './vibration.js';
 import { createWinsPanel } from './wins-panel.js';
 
-// Puts the screens together: the setup, the match with its board, and the question about a match left halfway.
+// Puts the screens together: the setup and its options, the match with its board, and the question about a match left halfway.
 export function startApp(window, { random, createContext }) {
   const { document, navigator } = window;
-  const [home, gameScreen, setupForm, playSection, quitButton] = ['home', 'game', 'setup', 'play', 'quit'].map((id) => document.getElementById(id));
+  const [optionCards, winsScreen, playSection, quitButton] = ['optionCards', 'winsScreen', 'play', 'quit'].map((id) => document.getElementById(id));
   const storage = createStorage(window);
   const { game: savedGame, settings, ...savedTable } = storage.loadTable();
   let wins = storage.loadWins();
@@ -30,10 +31,11 @@ export function startApp(window, { random, createContext }) {
 
   const saveTable = () => storage.saveTable({ ...setup.table, game: match.game, settings });
 
-  // The wins are on the setup screen and, once a match ends, under its result.
-  function placeWins() {
+  // The wins are in the options, in their own view on a phone and, once a match ends, under its result.
+  function placeWins(shownScreen) {
     const isMatchOver = match.game !== null && match.game.winner !== null;
-    winsPanel.placeIn(isMatchOver ? playSection : setupForm.parentNode);
+    const places = { winsScreen, game: isMatchOver ? playSection : optionCards };
+    winsPanel.placeIn(places[shownScreen] ?? optionCards);
   }
 
   function changeWins(nextWins) {
@@ -42,19 +44,15 @@ export function startApp(window, { random, createContext }) {
     winsPanel.update(wins);
   }
 
-  function showScreen() {
-    const isPlaying = match.game !== null;
-    home.hidden = isPlaying;
-    gameScreen.hidden = !isPlaying;
-    placeWins();
-    if (!isPlaying) setup.render();
-    window.scrollTo(0, 0);
+  function showSetup() {
+    setup.render();
+    screens.show('home');
   }
 
   // The setup keeps the names and colours of the match, which is forgotten.
   function returnToSetup(players) {
     setup.keepWhoStayed(players);
-    showScreen();
+    showSetup();
     saveTable();
   }
 
@@ -66,11 +64,11 @@ export function startApp(window, { random, createContext }) {
   }
 
   function askAboutPendingMatch() {
-    home.hidden = true;
     const pendingScreen = createPendingScreen(document, {
       onResume: () => match.resume(savedGame),
       onStartNew: () => returnToSetup(savedGame.players),
     });
+    screens.show('pending');
     pendingScreen.show(savedGame);
   }
 
@@ -83,6 +81,7 @@ export function startApp(window, { random, createContext }) {
   document.getElementById('jungle').innerHTML = jungleSvg();
   document.getElementById('cover').innerHTML = coverSvg();
   applyTheme();
+  const screens = createScreens(document, { onShow: placeWins });
   createSettingsScreen(document, { settings, canVibrate: vibrator.canVibrate, onChange: handleSettingChange });
   const winsPanel = createWinsPanel(document, { onClear: () => changeWins([]) });
   winsPanel.update(wins);
@@ -97,11 +96,11 @@ export function startApp(window, { random, createContext }) {
   const match = createMatch({
     stage, panel, sounds, vibrator, settings, random,
     animation: createTurnAnimation({ stage, panel, sounds, vibrator, settings }),
-    onOpen: showScreen,
+    onOpen: () => screens.show('game'),
     onChange: saveTable,
     onFinish(game) {
       changeWins(recordWin(wins, game, Date.now()));
-      placeWins();
+      placeWins('game');
     },
   });
   confirmTap(quitButton, {
@@ -110,7 +109,7 @@ export function startApp(window, { random, createContext }) {
     onConfirm: leaveMatch,
   });
 
-  if (!savedGame) showScreen();
+  if (!savedGame) showSetup();
   else if (savedGame.winner === null) askAboutPendingMatch();
   else match.resume(savedGame);
 }

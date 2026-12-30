@@ -1,6 +1,7 @@
 import { GOAL } from './rules.js';
 
-export const SAVED_MESSAGE = { title: '¡Te salvaste!', cause: 'Tu burbuja explotó', effect: 'Te protegió del debuff' };
+// The player reads "ayuda" and "trampa"; the code says buff and debuff.
+export const SAVED_MESSAGE = { title: '¡Te salvaste!', cause: 'Tu burbuja explotó', effect: 'Te protegió de la trampa' };
 
 // Where a player of a pending match is, and who plays when it goes on.
 export const describePlace = (pos) => (pos ? `Casilla ${pos}` : 'Inicio');
@@ -11,12 +12,12 @@ export function trapMessage({ cell, type, to }) {
   const distance = Math.abs(to - cell);
   const cells = `${distance} casilla${distance === 1 ? '' : 's'}`;
   const messages = {
-    rocket: { title: '¡Supercohete!', cause: 'Caíste en el buff especial', effect: `Subes hasta la casilla ${to}` },
-    reset: { title: '¡Megadebuff!', cause: 'Caíste en el peor debuff', effect: `Vuelves a la casilla ${to}` },
-    bubble: { title: '¡Burbuja!', cause: 'Caíste en un buff protector', effect: 'Te salva del próximo debuff' },
-    bonus: { title: '¡Buff!', cause: 'Caíste en un buff', effect: `Te regala ${cells} más` },
-    sleep: { title: '¡Debuff!', cause: 'Caíste en un debuff', effect: 'Pierdes tu próximo turno' },
-    back: { title: '¡Debuff!', cause: 'Caíste en un debuff', effect: `Retrocedes ${cells}` },
+    rocket: { title: '¡Supercohete!', cause: 'Caíste en la superayuda', effect: `Subes hasta la casilla ${to}` },
+    reset: { title: '¡Megatrampa!', cause: 'Caíste en la peor trampa', effect: `Vuelves a la casilla ${to}` },
+    bubble: { title: '¡Burbuja!', cause: 'Caíste en una ayuda', effect: 'Te salva de la próxima trampa' },
+    bonus: { title: '¡Ayuda!', cause: 'Caíste en una ayuda', effect: `Avanzas ${cells}` },
+    sleep: { title: '¡Trampa!', cause: 'Caíste en una trampa', effect: 'Pierdes tu próximo turno' },
+    back: { title: '¡Trampa!', cause: 'Caíste en una trampa', effect: `Retrocedes ${cells}` },
   };
   return messages[type];
 }
@@ -30,7 +31,7 @@ function describeMove(name, die, steps) {
 function describeTrap(trap, blocked) {
   if (!trap) return '';
   const { cause, effect } = trapMessage(trap);
-  return ` ${cause}. ${blocked ? 'Lo salvó la burbuja' : effect}.`;
+  return ` ${cause}. ${blocked ? 'La burbuja evitó la trampa' : effect}.`;
 }
 
 function describeJump(jump) {

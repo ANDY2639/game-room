@@ -9,7 +9,7 @@ const effectHtml = (type) => `<button type="button" class="effect" data-type="${
 
 const toggleItem = (items, item) => (items.includes(item) ? items.filter((other) => other !== item) : [...items, item]);
 
-// Changes the settings it is given. onChange receives the name of the one that changed.
+// Changes the settings it is given, from the options and from the difficulty of the setup. onChange receives the name of the one that changed.
 export function createSettingsScreen(document, { settings, canVibrate, onChange }) {
   const byId = (id) => document.getElementById(id);
   const types = Object.keys(EFFECT_NAMES);

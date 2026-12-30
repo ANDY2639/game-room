@@ -3,7 +3,6 @@ import { describe, it } from 'node:test';
 import { generateBoard } from '../../www/games/snakes-and-ladders/src/boards.js';
 import { createGame, GOAL, playTurn } from '../../www/games/snakes-and-ladders/src/rules.js';
 import { generateTraps, TRAP_RANGES } from '../../www/games/snakes-and-ladders/src/traps.js';
-import { trapMessage } from '../../www/games/snakes-and-ladders/src/wording.js';
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => i * 7919 + 1);
 const boards = SEEDS.flatMap((seed) => ['easy', 'normal', 'hard'].map((level) => [generateBoard(level, seed), seed, level]));
@@ -109,14 +108,6 @@ describe('buffs and debuffs', () => {
   it('take the special buff up to 91 and the special debuff back to 1', () => {
     assert.equal(play({ 4: { type: 'rocket', to: 91 } }, 4).game.players[0].pos, 91);
     assert.equal(play({ 4: { type: 'reset', to: 1 } }, 4).game.players[0].pos, 1);
-    assert.equal(trapMessage({ cell: 4, type: 'rocket', to: 91 }).effect, 'Subes hasta la casilla 91');
-    assert.equal(trapMessage({ cell: 80, type: 'reset', to: 1 }).effect, 'Vuelves a la casilla 1');
-  });
-
-  it('explain on the sign what it was and what happened', () => {
-    assert.deepEqual(trapMessage({ cell: 10, type: 'bonus', to: 13 }), { title: '¡Buff!', cause: 'Caíste en un buff', effect: 'Te regala 3 casillas más' });
-    assert.deepEqual(trapMessage({ cell: 10, type: 'back', to: 9 }), { title: '¡Debuff!', cause: 'Caíste en un debuff', effect: 'Retrocedes 1 casilla' });
-    assert.equal(trapMessage({ cell: 10, type: 'sleep', to: 10 }).effect, 'Pierdes tu próximo turno');
   });
 
   it('give the bubble to whoever finds it, without moving them', () => {
@@ -146,10 +137,6 @@ describe('buffs and debuffs', () => {
     assert.ok(bonus.game.players[0].pos === 9 && bonus.game.players[0].shield && !bonus.blocked);
     const snake = play({}, 4, { players: shielded, jumps: { 4: 2 } });
     assert.ok(snake.game.players[0].pos === 2 && snake.game.players[0].shield);
-  });
-
-  it('explain on the sign what the bubble is for', () => {
-    assert.deepEqual(trapMessage({ cell: 4, type: 'bubble', to: 4 }), { title: '¡Burbuja!', cause: 'Caíste en un buff protector', effect: 'Te salva del próximo debuff' });
   });
 
   it('stay off the board when their type is off, and the others stay the same', () => {

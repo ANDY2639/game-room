@@ -36,7 +36,6 @@ body {
   color: var(--ink);
   font: 600 16px/1.45 Nunito, system-ui, sans-serif;
   overflow-x: clip;
-  min-height: 100vh;
 }
 
 #jungle {
@@ -59,22 +58,75 @@ h1 {
   margin: 0;
 }
 
-/* ---------- Setup screen and match ---------- */
+/* ---------- Screens before the match ---------- */
 
-#home {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px;
+.screen {
+  --room: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  --tallest: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   max-width: 1000px;
-  min-height: calc(100dvh - 16px);
-  margin: auto;
-  align-content: center;
-  align-items: start;
+  min-height: min(var(--room), var(--tallest));
+  margin: max(0px, (var(--room) - var(--tallest)) / 2) auto 0;
+}
+
+.screen .back-home-row {
+  flex: none;
+}
+
+button.back-home {
+  padding: 0;
+}
+
+#openOptions,
+#closeOptions {
+  flex: none;
+  min-height: 52px;
+  margin-left: auto;
+}
+
+#openOptions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  background: var(--deep);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+#openOptions svg {
+  width: 26px;
+  height: 26px;
+}
+
+#closeOptions {
+  padding: 0 26px;
+  background: var(--mango);
+  color: var(--dark);
+  font: 400 22px 'Lilita One', Nunito, sans-serif;
+}
+
+#setup,
+#optionCards {
+  flex: 1 1 auto;
+  display: grid;
+  gap: 12px;
+}
+
+#setup {
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 27vw, 340px);
+}
+
+#optionCards {
+  grid-template-columns: 324px minmax(0, 1fr) 274px;
 }
 
 .column {
-  display: grid;
-  gap: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .card {
@@ -85,7 +137,9 @@ h1 {
 #cover {
   display: block;
   width: 100%;
-  height: clamp(90px, 14vh, 220px);
+  flex: 1 1 0;
+  min-height: 0;
+  margin-bottom: 6px;
   box-shadow: 0 6px 0 var(--shade);
 }
 
@@ -94,6 +148,8 @@ h2 {
   margin: 0 0 8px;
   overflow-wrap: anywhere;
 }
+
+/* ---------- Match ---------- */
 
 /* The width of the board comes from the height available: board and die fit together on the screen. */
 main {
@@ -120,8 +176,7 @@ main {
 }
 
 button,
-input,
-select {
+input {
   font: inherit;
   color: inherit;
 }
@@ -130,28 +185,31 @@ button {
   cursor: pointer;
   touch-action: manipulation;
   border: 0;
-  min-height: 44px;
+  min-height: 48px;
   padding: 8px 14px;
   background: var(--leaf);
 }
 
 button:focus-visible,
-input:focus-visible,
-select:focus-visible {
+input:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 
-/* ---------- Setup and settings ---------- */
+/* ---------- Setup and options ---------- */
 
-.seg {
+.choices {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: 8px;
-  margin-bottom: 16px;
 }
 
-.seg [aria-pressed=true],
+.choices button {
+  padding: 6px 2px;
+}
+
+.choices [aria-pressed=true],
 .go {
   background: var(--mango);
   color: var(--dark);
@@ -170,31 +228,199 @@ select:focus-visible {
   box-shadow: 0 1px 0 #b87a10;
 }
 
-.swatch {
-  padding: 0;
+.hint {
+  margin: 0;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.icon {
+  flex: none;
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+#table {
+  display: grid;
+  grid-template:
+    'title count count' auto
+    'seats seats seats' minmax(0, 1fr)
+    'hint hint reset' auto / auto minmax(0, 1fr) auto;
+  gap: 12px 14px;
+  align-items: center;
+}
+
+#table h2 {
+  grid-area: title;
+  margin: 0 4px 0 0;
+}
+
+#count {
+  grid-area: count;
+}
+
+#seats {
+  grid-area: seats;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+#table .hint {
+  grid-area: hint;
+}
+
+#resetNames {
+  grid-area: reset;
+  padding: 6px 14px;
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.seat {
+  flex: 1 1 0;
+  min-height: 48px;
+  max-height: 64px;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 128px;
+  gap: 10px;
+}
+
+.seat:has(.remove) {
+  grid-template-columns: 56px minmax(0, 1fr) 128px 48px;
+}
+
+.seat input {
+  width: 100%;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 0;
+  background: var(--leaf);
+  font-size: 18px;
+}
+
+.swatch,
+.remove {
   display: grid;
   place-items: center;
+  padding: 0;
+}
+
+.remove {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--leaf);
+  color: var(--soft);
+}
+
+.kind {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0;
+}
+
+.kind[data-cpu=true] {
+  box-shadow: inset 0 0 0 3px var(--mango);
+}
+
+#cover .jump {
+  animation: none;
+}
+
+#level button {
+  min-height: 56px;
+}
+
+#goal h2 {
+  margin-bottom: 6px;
+}
+
+#goal p {
+  margin: 0;
+  line-height: 1.35;
+}
+
+#start {
+  min-height: 88px;
+  margin-bottom: 5px;
+  font-size: 36px;
+  line-height: 1.1;
+}
+
+#optionCards .column .card:last-child {
+  flex: 1 1 auto;
+}
+
+.switches {
+  display: grid;
+  gap: 8px;
+}
+
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+  padding: 4px 12px;
+  background: var(--leaf);
+  line-height: 1.2;
+}
+
+.check:has(:disabled) {
+  color: var(--soft);
+}
+
+.check input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--mango);
+}
+
+.check small {
+  display: block;
+  font-size: 13px;
+}
+
+.question {
+  margin: 10px 0 5px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+#effects {
+  display: flex;
+  flex-direction: column;
 }
 
 .effects {
+  flex: 1 1 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 12px;
+  gap: 8px;
+  margin-bottom: 14px;
 }
 
 .effect {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  padding: 8px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 76px;
+  padding: 6px 2px;
   font-size: 14px;
   line-height: 1.15;
 }
 
 .effect svg {
-  width: 42px;
-  height: 42px;
+  width: 64px;
+  height: 64px;
   overflow: visible;
 }
 
@@ -209,99 +435,44 @@ select:focus-visible {
   opacity: 0.55;
 }
 
-.palette {
+/* Only a phone has no room for the wins beside the other options. */
+#openWins {
+  display: none;
+}
+
+/* ---------- Colours of a pawn, over the screen ---------- */
+
+#colorPicker {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-  margin: 0 0 10px;
+  place-items: center;
+  padding: 12px;
+  background: rgb(4 32 26 / 0.75);
 }
 
-.palette button {
-  color: #fff;
-  font-weight: 800;
-  border: 2px solid var(--deep);
+#colorPicker .card {
+  width: min(100%, 420px);
 }
 
-.palette [aria-pressed=true] {
-  outline: 3px solid var(--ink);
-}
-
-.seat {
+#swatches {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 112px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
-  align-items: center;
-  margin-bottom: 8px;
 }
 
-.seat input,
-.seat select {
-  width: 100%;
-  height: 44px;
-  font-size: 16px;
-  border: 0;
-  background: var(--leaf);
-  padding: 0 10px;
+#swatches button {
+  min-height: 64px;
+  padding: 0;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
 }
 
-.options {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin-bottom: 6px;
-}
-
-.check {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 10px;
-  background: var(--leaf);
-  line-height: 1.2;
-}
-
-.check:has(:disabled) {
-  opacity: 0.5;
-}
-
-#level {
-  margin-bottom: 6px !important;
-}
-
-#cover .jump {
-  animation: none;
-}
-
-#look,
-#level,
-#reshuffle {
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin: 0;
-}
-
-.hint {
-  margin: 10px 0 6px;
-  font-size: 15px;
-}
-
-.seg button {
-  padding: 8px 4px;
-}
-
-#noVibration {
-  margin: 0 0 10px;
-}
-
-#start {
-  margin-top: 8px;
-}
-
-.check input {
-  width: 22px;
-  height: 22px;
-  accent-color: var(--mango);
+#swatches [aria-pressed=true] {
+  box-shadow: inset 0 0 0 4px var(--deep);
+  outline: 3px solid var(--ink);
 }
 
 /* ---------- Pending match ---------- */
@@ -333,7 +504,6 @@ select:focus-visible {
 
 #startNew {
   width: 100%;
-  min-height: 48px;
   margin-top: 14px;
 }
 
@@ -445,38 +615,12 @@ li span {
   white-space: nowrap;
 }
 
-.heading {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 4px 10px;
-  margin-bottom: 8px;
-}
-
-.heading h2 {
-  margin: 0;
-}
-
-#resetNames {
-  font-size: 15px;
-  padding: 6px 12px;
-}
-
-.seat:has(.leave) {
-  grid-template-columns: 44px minmax(0, 1fr) 104px 36px;
-}
-
-.seat .leave {
-  width: 36px;
-}
-
 li:has(.leave) {
-  grid-template-columns: 30px minmax(0, 1fr) auto 44px;
+  grid-template-columns: 30px minmax(0, 1fr) auto 48px;
 }
 
 .leave {
-  width: 44px;
+  width: 48px;
   padding: 0;
   background: none;
   font-size: 20px;
@@ -510,32 +654,32 @@ li b {
   overflow: visible;
 }
 
-.rules {
-  color: var(--soft);
-  font-size: 14px;
-  margin: 14px 0 0;
+/* ---------- Wins: in the options, in their own view and under a result ---------- */
+
+#wins {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-#wins p {
-  color: var(--soft);
-  font-size: 14px;
-  margin: 10px 0;
-}
-
-#clear {
-  width: 100%;
+#wins button {
+  flex: none;
 }
 
 ol {
+  flex: 1 1 0;
+  min-height: 0;
   list-style: none;
   margin: 0;
   padding: 0;
-  max-height: 300px;
   overflow-y: auto;
 }
 
 ol li {
-  grid-template-columns: 26px minmax(0, 1fr) auto;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px;
 }
 
 ol li:first-child {
@@ -544,8 +688,17 @@ ol li:first-child {
 }
 
 ol small {
-  font-size: 13px;
-  margin-left: 8px;
+  margin-left: 4px;
+  font-size: 14px;
+}
+
+#winsScreen #wins {
+  flex: 1 1 0;
+}
+
+/* The title of the view already says it. */
+#winsScreen h2 {
+  display: none;
 }
 
 #again,
@@ -556,6 +709,11 @@ ol small {
 
 .panel #wins {
   padding: 16px 0 0;
+}
+
+.panel ol {
+  flex: none;
+  max-height: 300px;
 }
 
 /* ---------- Board: pawns, messages and effects ---------- */
@@ -907,9 +1065,14 @@ ol small {
     grid-template-columns: min(var(--fit), 100% - 432px) minmax(0, 420px);
     gap: 16px;
   }
-  #home,
+  .screen,
   #pending {
     zoom: 1.25;
+  }
+  .screen {
+    --room: calc((100dvh - 16px) / 1.25);
+  }
+  #pending {
     min-height: calc((100dvh - 16px) / 1.25);
   }
   .panel {
@@ -918,13 +1081,166 @@ ol small {
   }
 }
 
-@media (max-width: 680px) {
-  #home {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
+/* Between a phone and a tablet, such as a phone on its side: the wins go below. */
+@media (max-width: 940px) {
+  #optionCards {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
-  #cover {
-    height: 130px;
+  #optionCards #wins {
+    grid-column: 1 / -1;
+  }
+  #optionCards ol {
+    flex: none;
+    max-height: 200px;
+  }
+}
+
+@media (max-width: 680px) {
+  .screen {
+    --tallest: var(--room);
+    gap: 10px;
+  }
+  .screen .card {
+    padding: 10px;
+  }
+  #homeTitle {
+    font-size: 26px;
+    line-height: 1;
+  }
+  #optionsTitle {
+    font-size: 32px;
+  }
+  #openOptions {
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    padding: 0 8px;
+    font-size: 13px;
+    line-height: 1.15;
+  }
+  #home .back-home-row {
+    gap: 12px;
+  }
+  #setup {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    gap: 10px;
+  }
+  #setup .column {
+    gap: 10px;
+  }
+  #table {
+    grid-template:
+      'title reset' auto
+      'count count' auto
+      'seats seats' minmax(0, 1fr)
+      'hint hint' auto / minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  #table .hint {
+    font-size: 13px;
+  }
+  #seats {
+    gap: 8px;
+  }
+  .seat {
+    grid-template-columns: 48px minmax(0, 1fr) 66px;
+    gap: 8px;
+  }
+  .seat:has(.remove) {
+    grid-template-columns: 48px minmax(0, 1fr) 66px 48px;
+  }
+  .seat input {
+    padding: 0 10px;
+    font-size: 16px;
+  }
+  .kind {
+    flex-direction: column;
+    gap: 0;
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  .kind .icon {
+    width: 22px;
+    height: 22px;
+  }
+  #cover,
+  #goal h2,
+  #lookLabel {
+    display: none;
+  }
+  #level button {
+    min-height: 48px;
+  }
+  .screen #goal {
+    padding: 0;
+    background: none;
+    font-size: 14px;
+  }
+  #start {
+    min-height: 64px;
+    font-size: 28px;
+  }
+  #optionCards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #optionCards .column {
+    flex: none;
+    gap: 10px;
+  }
+  #optionCards h2 {
+    margin-bottom: 6px;
+    font-size: 20px;
+  }
+  .switches {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-flow: dense;
+  }
+  .switches .check:last-child {
+    grid-column: 1 / -1;
+  }
+  /* The notice needs the whole row, so Efectos goes beside Sonido. */
+  .switches .check:has(:disabled) {
+    grid-column: 1 / -1;
+  }
+  .switches:has(:disabled) .check:last-child {
+    grid-column: auto;
+  }
+  .question {
+    margin: 8px 0 5px;
+  }
+  #look {
+    margin-top: 8px;
+  }
+  #effects {
+    flex: 1 1 auto;
+  }
+  .effects {
+    margin-bottom: 8px;
+  }
+  .effect {
+    min-height: 72px;
+  }
+  .effect svg {
+    width: 38px;
+    height: 38px;
+  }
+  #openWins {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 56px;
+    padding: 0 14px;
+    background: var(--deep);
+    font: 400 20px/1.1 'Lilita One', Nunito, sans-serif;
+  }
+  #openWins svg {
+    width: 24px;
+    height: 24px;
+  }
+  #optionCards #wins {
+    display: none;
   }
 }
 

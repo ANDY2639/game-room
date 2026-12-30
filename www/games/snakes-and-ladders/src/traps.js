@@ -5,7 +5,7 @@ import { DEBUFFS, GOAL } from './rules.js';
 const HIDDEN = ['rocket', 'reset', 'sleep', 'bubble', 'bubble', ...Array(7).fill('bonus'), ...Array(13).fill('back')];
 export const EFFECT_NAMES = {
   bonus: 'Avanzar', rocket: 'Supercohete', bubble: 'Burbuja',
-  back: 'Retroceder', sleep: 'A dormir', reset: 'Megadebuff',
+  back: 'Retroceder', sleep: 'A dormir', reset: 'Megatrampa',
 };
 const STILL_TYPES = ['sleep', 'bubble'];
 // The special ones always lead to the same cell; between says where they can hide.

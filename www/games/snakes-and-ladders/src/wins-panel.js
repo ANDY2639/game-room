@@ -27,7 +27,7 @@ export function createWinsPanel(document, { onClear }) {
       noWins.hidden = Boolean(last);
       lastWin.hidden = !last;
       clearButton.hidden = !last;
-      if (last) lastWin.textContent = `Victorias de partidas jugadas. La última la ganó ${last.winner} el ${formatDay(last.date)}.`;
+      if (last) lastWin.textContent = `Partidas ganadas y jugadas. La última la ganó ${last.winner} el ${formatDay(last.date)}.`;
     },
   };
 }

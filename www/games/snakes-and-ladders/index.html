@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Escaleras y serpientes</title>
-<meta name="description" content="Juego de mesa Escaleras y Serpientes (Snakes and Ladders) para 2 a 6 jugadores en la misma pantalla. Se elige quién juega, con personas o la máquina, se lanza el dado y las fichas suben escaleras o bajan por serpientes hasta la casilla 100. Tiene tres niveles y las escaleras y serpientes pueden cambiar de lugar cada dos o tres rondas. Hay buffs y debuffs que se ven cinco segundos al empezar y después se ocultan. Lleva un histórico de quién ha ganado más partidas. Tablero color mango sobre un fondo de selva.">
+<meta name="description" content="Juego de mesa Escaleras y Serpientes (Snakes and Ladders) para 2 a 6 jugadores en la misma pantalla. Se elige quién juega, con personas o la máquina, se lanza el dado y las fichas suben escaleras o bajan por serpientes hasta la casilla 100. Tiene tres niveles y las escaleras y serpientes pueden cambiar de lugar cada dos o tres rondas. Hay ayudas y trampas que se ven cinco segundos al empezar y después se ocultan. Lleva la lista de quién ha ganado más partidas. Tablero color mango sobre un fondo de selva.">
 <link rel="stylesheet" href="../../fonts/fonts.css">
 <link rel="stylesheet" href="../../shared/base.css">
 <link rel="stylesheet" href="../../shared/back-home.css">
@@ -23,52 +23,70 @@
     <button id="startNew">Empezar una nueva</button>
   </div>
 </section>
-<section id="home">
-  <div class="column">
-    <div class="back-home-row"><a class="back-home" href="../../index.html" aria-label="Volver a la sala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M13 4l-8 8 8 8M5 12h15"/></svg></a><h1>Escaleras y serpientes</h1></div>
-    <svg id="cover" viewBox="300 690 700 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-    <div class="card">
-      <h2>Configuración</h2>
-      <div class="options">
-        <label class="check"><input type="checkbox" id="soundBox">Sonido</label>
-        <label class="check"><input type="checkbox" id="vibrationBox">Vibración</label>
-        <label class="check"><input type="checkbox" id="effectsBox">Efectos</label>
-        <label class="check"><input type="checkbox" id="six">Repetir con 6</label>
-      </div>
-      <p class="rules" id="noVibration" hidden>Este equipo no permite vibrar desde el navegador.</p>
-      <div class="seg" id="look" role="group" aria-label="Tema de la interfaz"></div>
-    </div>
-    <div class="card">
-      <h2>Dificultad</h2>
-      <div class="seg" id="level" role="group" aria-label="Nivel"></div>
-      <p class="hint" id="reshuffleLabel">Cambiar escaleras y serpientes cada</p>
-      <div class="seg" id="reshuffle" role="group" aria-labelledby="reshuffleLabel"></div>
-    </div>
-    <div class="card">
-      <h2>Buffs</h2>
-      <div class="effects" id="buffs" role="group" aria-label="Buffs activos"></div>
-      <h2>Debuffs</h2>
-      <div class="effects" id="debuffs" role="group" aria-label="Debuffs activos"></div>
-      <p class="rules">Toca uno para apagarlo o encenderlo.</p>
-    </div>
-  </div>
-  <div class="column">
-    <form id="setup" class="card">
-      <div class="heading"><h2>¿Cuántos juegan?</h2><button type="button" id="resetNames">Borrar nombres</button></div>
-      <div class="seg" id="count"></div>
+<section id="home" class="screen" aria-labelledby="homeTitle">
+  <div class="back-home-row"><a class="back-home" href="../../index.html" aria-label="Volver a la sala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M13 4l-8 8 8 8M5 12h15"/></svg></a><h1 id="homeTitle">Escaleras y serpientes</h1><button id="openOptions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7H11M17 7H21M3 17H7M13 17H21"/><circle cx="14" cy="7" r="3"/><circle cx="10" cy="17" r="3"/></svg><span>Opciones</span></button></div>
+  <form id="setup">
+    <div class="card" id="table">
+      <h2 id="countTitle">¿Cuántos juegan?</h2>
+      <div class="choices" id="count" role="group" aria-labelledby="countTitle"></div>
       <div id="seats"></div>
+      <p class="hint">Toca la ficha para cambiar su color. Toca «Persona» para que juegue la máquina.</p>
+      <button type="button" id="resetNames">Borrar nombres</button>
+    </div>
+    <div class="column">
+      <svg id="cover" viewBox="300 702 700 176" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      <div class="card">
+        <h2 id="levelTitle">Dificultad</h2>
+        <div class="choices" id="level" role="group" aria-labelledby="levelTitle"></div>
+      </div>
+      <div class="card" id="goal">
+        <h2>Cómo se gana</h2>
+        <p>Gana quien llega justo a 100. Si te pasas, rebotas hacia atrás.</p>
+      </div>
       <button class="go" id="start">Empezar</button>
-      <p class="rules">Toca la ficha para cambiar su color.</p>
-      <p class="rules">Gana quien llegue a 100 con el número exacto. Si te pasas, rebotas hacia atrás.</p>
-    </form>
+    </div>
+  </form>
+</section>
+<section id="options" class="screen" aria-labelledby="optionsTitle" hidden>
+  <div class="back-home-row"><button class="back-home" id="leaveOptions" aria-label="Volver a los jugadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M13 4l-8 8 8 8M5 12h15"/></svg></button><h1 id="optionsTitle">Opciones</h1><button id="closeOptions">Listo</button></div>
+  <div id="optionCards">
+    <div class="column">
+      <div class="card">
+        <h2>Sonido y pantalla</h2>
+        <div class="switches">
+          <label class="check"><input type="checkbox" id="soundBox">Sonido</label>
+          <label class="check"><input type="checkbox" id="vibrationBox"><span>Vibración<small id="noVibration" hidden>Este equipo no permite vibrar desde el navegador.</small></span></label>
+          <label class="check"><input type="checkbox" id="effectsBox">Efectos</label>
+        </div>
+        <p class="question" id="lookLabel">Colores de la pantalla</p>
+        <div class="choices" id="look" role="group" aria-labelledby="lookLabel"></div>
+      </div>
+      <div class="card">
+        <h2>Reglas</h2>
+        <label class="check"><input type="checkbox" id="six">Con un 6 repites turno</label>
+        <p class="question" id="reshuffleLabel">¿Cada cuánto cambia el tablero?</p>
+        <div class="choices" id="reshuffle" role="group" aria-labelledby="reshuffleLabel"></div>
+      </div>
+    </div>
+    <div class="card" id="effects">
+      <h2>Ayudas</h2>
+      <div class="effects" id="buffs" role="group" aria-label="Ayudas activas"></div>
+      <h2>Trampas</h2>
+      <div class="effects" id="debuffs" role="group" aria-label="Trampas activas"></div>
+      <p class="hint">Toca una para apagarla o encenderla.</p>
+    </div>
+    <button id="openWins"><span>Quién ha ganado más</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5 16 12 9 19"/></svg></button>
     <section id="wins" class="card">
       <h2>Quién ha ganado más</h2>
-      <p id="noWins">Todavía no hay partidas terminadas. Aquí saldrá quién va ganando.</p>
+      <p class="hint" id="noWins">Aún no termina ninguna partida. Aquí verás quién gana más.</p>
       <ol id="ranking"></ol>
-      <p id="lastWin"></p>
-      <button id="clear">Borrar histórico</button>
+      <p class="hint" id="lastWin"></p>
+      <button id="clear">Borrar la lista</button>
     </section>
   </div>
+</section>
+<section id="winsScreen" class="screen" aria-labelledby="winsTitle" hidden>
+  <div class="back-home-row"><button class="back-home" id="leaveWins" aria-label="Volver a las opciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M13 4l-8 8 8 8M5 12h15"/></svg></button><h1 id="winsTitle">Quién ha ganado más</h1></div>
 </section>
 <main id="game" hidden>
   <svg id="board" role="img" aria-label="Tablero de 100 casillas con escaleras y serpientes"></svg>
@@ -81,6 +99,12 @@
     <button id="quit">Nueva partida</button>
   </div>
 </main>
+</div>
+<div id="colorPicker" role="dialog" aria-modal="true" aria-labelledby="colorPickerTitle" hidden>
+  <div class="card">
+    <h2 id="colorPickerTitle"></h2>
+    <div id="swatches"></div>
+  </div>
 </div>
 </body>
 </html>

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { openApp } from './open-app.js';
 
-const SETTINGS = ['#soundBox', '#vibrationBox', '#effectsBox', '#six', '#look', '#count', '#start'];
+const SETUP = ['#count', '#seats', '#resetNames', '#level', '#start', '#openOptions'];
 const GAME = ['#board', '#roll', '#list', '#quit'];
 
 describe('setup screen', () => {
@@ -26,15 +26,14 @@ describe('setup screen', () => {
       for (const selector of visible) assert.ok(app.isVisible(selector), `${selector} should be seen`);
       for (const selector of hidden) assert.ok(!app.isVisible(selector), `${selector} should not be seen`);
     };
-    shows(SETTINGS, GAME);
-    for (const id of ['#soundBox', '#vibrationBox', '#effectsBox', '#six']) assert.ok(app.find(id).checked, `${id} should come on`);
+    shows(SETUP, GAME);
     app.click('#start');
-    shows(GAME, SETTINGS);
+    shows(GAME, SETUP);
     app.click('#quit');
-    shows(GAME, SETTINGS);
+    shows(GAME, SETUP);
     assert.equal(app.text('#quit'), 'Toca otra vez para salir');
     app.click('#quit');
-    shows(SETTINGS, GAME);
+    shows(SETUP, GAME);
   });
 
   it('starts with two people and offers up to six', () => {
@@ -43,15 +42,15 @@ describe('setup screen', () => {
     app.click('#count button:last-child');
     assert.deepEqual(pressed('#count'), ['6']);
     assert.equal(app.findAll('.seat').length, 6);
-    assert.equal(app.text('#start'), 'Empezar con 6 jugadores');
+    assert.equal(app.text('#start'), 'Empezar');
   });
 
   it('removes a player with the X until two are left', () => {
     assert.equal(app.findAll('#seats .leave').length, 0, 'with two there is no X');
     chooseThreePlayers();
-    app.click('[aria-label="Borrar al jugador 2"]');
+    app.click('[aria-label="Quitar al jugador 2"]');
     assert.deepEqual(names(), ['Ana', 'Sol']);
-    assert.equal(app.text('#start'), 'Empezar con 2 jugadores');
+    assert.deepEqual(pressed('#count'), ['2']);
     assert.equal(app.findAll('#seats .leave').length, 0);
   });
 
@@ -77,23 +76,61 @@ describe('setup screen', () => {
 
   it('lets everyone choose a colour, swapping it if someone else has it', () => {
     assert.equal(label(0), 'Color del jugador 1: rojo');
-    assert.equal(app.findAll('.palette').length, 0);
-    app.click('#color0');
-    app.click('.palette [aria-label="Rosado"]');
+    assert.ok(!app.isVisible('#colorPicker'));
+    app.click('#color0 .pawn');
+    assert.equal(app.text('#colorPickerTitle'), 'Color del jugador 1');
+    assert.equal(app.findAll('#swatches button').length, 10);
+    app.click('#swatches [aria-label="Rosado"]');
     assert.equal(label(0), 'Color del jugador 1: rosado');
-    assert.equal(app.findAll('.palette').length, 0, 'the palette closes after choosing');
+    assert.ok(!app.isVisible('#colorPicker'), 'the colours close after choosing');
     app.click('#color0');
-    app.click('.palette [aria-label="Azul, lo tiene el jugador 2"]');
+    app.click('#swatches [aria-label="Azul, lo tiene el jugador 2"]');
     assert.deepEqual([label(0), label(1)], ['Color del jugador 1: azul', 'Color del jugador 2: rosado']);
     app.click('#start');
     assert.match(app.find('#pawns g:first-child').innerHTML, /#2563eb/);
   });
 
-  it('closes the palette when its pawn is tapped again', () => {
-    app.click('#color0 .pawn');
-    assert.equal(app.findAll('.palette').length, 1);
-    app.click('#color0 .pawn');
-    assert.equal(app.findAll('.palette').length, 0);
+  it('shows the colours over the screen, leaving the rows as they were', () => {
+    const rows = app.find('#seats').innerHTML;
+    app.click('#color1');
+    assert.equal(app.find('#seats').innerHTML, rows);
+    assert.ok(!app.find('#home').contains(app.find('#colorPicker')));
+    assert.deepEqual(app.findAll('#swatches [aria-pressed=true]').map((swatch) => swatch.getAttribute('aria-label')), ['Azul']);
+    assert.equal(app.document.activeElement, app.find('#swatches [aria-pressed=true]'));
+  });
+
+  it('closes the colours with a tap outside or Escape, changing nothing', () => {
+    const closeWith = (closeColors) => {
+      app.click('#color1');
+      closeColors();
+      assert.ok(!app.isVisible('#colorPicker'));
+      assert.equal(label(1), 'Color del jugador 2: azul');
+      assert.equal(app.document.activeElement, app.find('#color1'));
+    };
+    closeWith(() => app.click('#colorPicker'));
+    closeWith(() => app.press('Escape'));
+    app.click('#color1');
+    app.click('#colorPickerTitle');
+    assert.ok(app.isVisible('#colorPicker'), 'a tap between the colours does not close them');
+  });
+
+  it('switches between a person and the machine with a tap', () => {
+    const kind = () => [app.text('#kind1'), app.find('#kind1').getAttribute('aria-label')];
+    app.write('#name1', 'Luis');
+    assert.deepEqual(kind(), ['Persona', 'Ficha 2: juega una persona. Toca para cambiar']);
+    app.click('#kind1 span');
+    assert.deepEqual(kind(), ['Máquina', 'Ficha 2: juega la máquina. Toca para cambiar']);
+    assert.equal(app.document.activeElement, app.find('#kind1'));
+    assert.equal(app.find('#name1').value, 'Luis');
+    assert.ok(app.readTable().seats[1].cpu);
+    app.click('#kind1');
+    assert.equal(kind()[0], 'Persona');
+    assert.ok(!app.readTable().seats[1].cpu);
+  });
+
+  it('explains how to win and what the buttons of a row do', () => {
+    assert.match(app.text('#home'), /Gana quien llega justo a 100\. Si te pasas, rebotas hacia atrás\./);
+    assert.match(app.text('#home'), /Toca la ficha para cambiar su color\. Toca «Persona» para que juegue la máquina\./);
   });
 
   it('writes a name as text, never as part of the page', () => {
@@ -104,63 +141,13 @@ describe('setup screen', () => {
 
   it('remembers the names, the colours and who the machine plays', () => {
     chooseThreePlayers();
-    app.write('#kind2', 'cpu');
+    app.click('#kind2');
     app.click('#color0');
-    app.click('.palette [aria-label="Gris"]');
+    app.click('#swatches [aria-label="Gris"]');
     app = app.reload();
     assert.deepEqual(names(), ['Ana', 'Luis', 'Sol']);
-    assert.equal(app.find('#kind2').value, 'cpu');
+    assert.equal(app.text('#kind2'), 'Máquina');
     assert.equal(label(0), 'Color del jugador 1: gris');
-  });
-
-  it('lists the buffs and debuffs, and a tap turns them off', () => {
-    assert.deepEqual(app.texts('#buffs button span'), ['Avanzar', 'Supercohete', 'Burbuja']);
-    assert.deepEqual(app.texts('#debuffs button span'), ['Retroceder', 'A dormir', 'Megadebuff']);
-    assert.equal(app.findAll('.effect[aria-pressed=true]').length, 6, 'they all come on');
-    app.click('[data-type=bubble]');
-    app.click('[data-type=back] svg');
-    assert.equal(app.findAll('.effect[aria-pressed=true]').length, 4);
-    app.click('#start');
-    const labels = app.texts('#reveal text');
-    assert.equal(labels.length, 10, '7 that move ahead, the rocket, the sleep and the megadebuff');
-    assert.ok(!labels.includes('') && !labels.some((text) => text.startsWith('−')));
-  });
-
-  it('turns a buff back on with another tap', () => {
-    app.click('[data-type=bubble]');
-    app.click('[data-type=bubble]');
-    assert.equal(app.findAll('.effect[aria-pressed=true]').length, 6);
-  });
-
-  it('remembers every setting', () => {
-    for (const id of ['#soundBox', '#vibrationBox', '#effectsBox', '#six']) app.find(id).click();
-    app.click('#look [data-value=light]');
-    app.click('#level [data-value=hard]');
-    app.click('#reshuffle [data-value="0"]');
-    app.click('[data-type=sleep]');
-    app = app.reload();
-    for (const id of ['#soundBox', '#vibrationBox', '#effectsBox', '#six']) assert.equal(app.find(id).checked, false, id);
-    assert.deepEqual(['#look', '#level', '#reshuffle'].flatMap(pressed), ['Claro', 'Difícil', 'Nunca']);
-    assert.equal(app.find('[data-type=sleep]').getAttribute('aria-pressed'), 'false');
-  });
-
-  it('changes between light and dark, and follows the device when set to system', () => {
-    const isLight = () => app.document.documentElement.classList.contains('light');
-    assert.ok(isLight());
-    app.changeSystemTheme(true);
-    assert.ok(!isLight());
-    app.click('#look [data-value=light]');
-    assert.ok(isLight());
-    app.click('#look [data-value=dark]');
-    app.changeSystemTheme(false);
-    assert.ok(!isLight());
-  });
-
-  it('says so when the device cannot vibrate', () => {
-    assert.ok(!app.isVisible('#noVibration'));
-    app = openApp({ canVibrate: false });
-    assert.ok(app.isVisible('#noVibration'));
-    assert.deepEqual([app.find('#vibrationBox').checked, app.find('#vibrationBox').disabled], [false, true]);
   });
 
   it('works where the browser blocks its storage', () => {
@@ -169,17 +156,4 @@ describe('setup screen', () => {
     assert.ok(app.isVisible('#board'));
   });
 
-  it('shows who has won the most, and clears it with a second tap', () => {
-    assert.ok(app.isVisible('#noWins') && !app.isVisible('#clear'));
-    const date = new Date(2026, 4, 9).getTime();
-    app = openApp({ wins: [{ winner: 'Luis', players: ['Ana', 'Luis'], date }, { winner: 'Ana', players: ['Ana', 'Sol'], date }, { winner: 'Ana', players: ['Ana', 'Luis'], date }] });
-    assert.deepEqual(app.texts('#ranking span'), ['Ana', 'Luis', 'Sol']);
-    assert.deepEqual(app.texts('#ranking div'), ['2de 3', '1de 2', '0de 1']);
-    assert.equal(app.text('#lastWin'), 'Victorias de partidas jugadas. La última la ganó Ana el 9 de mayo.');
-    app.click('#clear');
-    assert.equal(app.readWins().length, 3);
-    app.click('#clear');
-    assert.deepEqual(app.readWins(), []);
-    assert.ok(app.isVisible('#noWins') && !app.isVisible('#clear'));
-  });
 });

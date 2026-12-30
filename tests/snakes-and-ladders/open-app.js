@@ -50,9 +50,17 @@ export function openApp({ table, wins, random = ALWAYS_THREE, canVibrate = true,
       field.value = value;
       field.dispatchEvent(new window.Event('input', { bubbles: true }));
     },
+    press: (key) => document.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true })),
     text: (selector) => find(selector).textContent.trim(),
     texts: (selector) => findAll(selector).map((node) => node.textContent.trim()),
     hasSounded: () => createContext.mock.callCount() > 0,
+    // Everything on the page that a player reads or a screen reader says, hidden screens included.
+    allWords: () => [
+      document.title,
+      find('meta[name=description]').content,
+      document.body.textContent,
+      ...findAll('[aria-label], [placeholder]').flatMap((node) => [node.getAttribute('aria-label'), node.getAttribute('placeholder')]),
+    ].join('\n'),
     isVisible: (selector) => !find(selector).closest('[hidden]'),
     changeSystemTheme(isDark) {
       systemTheme.matches = isDark;

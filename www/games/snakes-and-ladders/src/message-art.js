@@ -14,8 +14,12 @@ function goodSignSvg() {
 const badSignSvg = () => `<defs><pattern id="hazard" width="56" height="56" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="56" height="56" fill="#ffc400"/><rect width="28" height="56" fill="#17120c"/></pattern></defs>
   <rect x="-450" y="-170" width="900" height="340" fill="url(#hazard)"/><rect x="-450" y="-138" width="900" height="276" fill="#8f1414"/><g class="alarm">${warningSvg(-358)}${warningSvg(358)}</g>`;
 
+// A long effect is written smaller, so it does not touch the drawings at the sides.
+const LONG_EFFECT_LENGTH = 26;
+const effectSize = (effect) => (effect.length > LONG_EFFECT_LENGTH ? 46 : 50);
+
 export const signSvg = (isGood, { title, cause, effect }) => `<g transform="translate(500 480)"><g stroke="none" class="sign ${isGood ? 'good' : 'bad'}">${isGood ? goodSignSvg() : badSignSvg()}
-  <g fill="#fff" stroke="none"><text y="-46" font-size="92" fill="#ffd23f">${title}</text><text y="22" font-size="44">${cause}</text><text y="92" font-size="50">${effect}</text></g></g></g>`;
+  <g fill="#fff" stroke="none"><text y="-46" font-size="92" fill="#ffd23f">${title}</text><text y="22" font-size="44">${cause}</text><text y="92" font-size="${effectSize(effect)}">${effect}</text></g></g></g>`;
 
 // The name is left empty: players write it, so it must go in as text.
 export const bannerSvg = (label, color) => `<g class="banner"><rect x="60" y="370" width="880" height="230" fill="${color}" stroke="#fff" stroke-width="10"/>

@@ -4,16 +4,11 @@ import { describeNextTurn, describePlace } from './wording.js';
 
 // Asks what to do with a match left halfway. Nothing of the match runs until the players choose.
 export function createPendingScreen(document, { onResume, onStartNew }) {
-  const [screen, list, nextTurn, resumeButton, startNewButton] = ['pending', 'pendingList', 'pendingTurn', 'resume', 'startNew']
+  const [list, nextTurn, resumeButton, startNewButton] = ['pendingList', 'pendingTurn', 'resume', 'startNew']
     .map((id) => document.getElementById(id));
 
-  function handleChoice(onChoose) {
-    screen.hidden = true;
-    onChoose();
-  }
-
-  resumeButton.addEventListener('click', () => handleChoice(onResume));
-  startNewButton.addEventListener('click', () => handleChoice(onStartNew));
+  resumeButton.addEventListener('click', onResume);
+  startNewButton.addEventListener('click', onStartNew);
 
   return {
     show({ players, turn }) {
@@ -22,7 +17,6 @@ export function createPendingScreen(document, { onResume, onStartNew }) {
         isActive: index === turn,
       })));
       nextTurn.textContent = describeNextTurn(players[turn].name);
-      screen.hidden = false;
       resumeButton.focus();
     },
   };

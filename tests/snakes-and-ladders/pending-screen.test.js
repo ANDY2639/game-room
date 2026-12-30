@@ -87,7 +87,7 @@ describe('pending match', () => {
       assert.deepEqual(visibleScreens(), ['#home']);
       assert.deepEqual(app.findAll('#seats input').map((input) => input.value), ['Ana', 'Luis', 'Sol']);
       assert.equal(app.find('#color2').getAttribute('aria-label'), 'Color del jugador 3: morado');
-      assert.equal(app.find('#kind2').value, 'cpu');
+      assert.equal(app.text('#kind2'), 'Máquina');
     };
     showsSameTable();
     assert.equal(app.readTable().game, null);

@@ -78,6 +78,7 @@ Every name is in English: files, folders, variables, functions, CSS tokens, data
 - CSS tokens: `--color-mango`, `--shadow-tile`. Data attributes: `data-player-name`. Storage keys: `<game-id>-<what>`, such as `parques-match`.
 - Say what it is, in full: no abbreviations, no single letters outside short callbacks and coordinates, no `data`, `info` or `temp`.
 - The four original games keep the names they came with, storage keys included.
+- In Escaleras y serpientes the player reads "ayuda" and "trampa"; the code says buff and debuff.
 
 ## Way of working
 
