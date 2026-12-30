@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es" class="roomy:text-[133.1%]">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Parqués</title>
+<meta name="description" content="Parqués para 2 a 6 jugadores en la misma pantalla, personas o la máquina. Se juega con 2, 3 o 4 fichas por color, con soplo y con ayudas y trampas escondidas en el tablero si se activan.">
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../../shared/base.css">
+<link rel="stylesheet" href="../../shared/back-home.css">
+<link rel="stylesheet" href="../../styles/app.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body class="bg-ground font-sans leading-tight font-bold text-content select-none **:focus-visible:outline-4! **:focus-visible:outline-offset-3! **:focus-visible:outline-content!">
+<section class="parques-screen content-center" data-screen="pending" hidden>
+<div class="mx-auto grid w-full max-w-130 gap-4">
+<header class="flex items-center gap-3.5"><a class="back-home parques-back" href="../../index.html" aria-label="Volver a la sala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M13 4l-8 8 8 8M5 12h15"/></svg></a><h1 class="font-display text-[2rem] leading-none font-normal">Tienes una partida pendiente</h1></header>
+<div class="parques-panel">
+<ul class="grid grid-cols-1 gap-1 [--row-height:2.75rem]" data-pending-players></ul>
+<p class="text-center font-display text-[1.375rem] font-normal" data-pending-turn></p>
+<button class="parques-main-button" type="button" data-resume>Seguir</button>
+<button class="h-12.5 cursor-pointer bg-control text-lg font-extrabold" type="button" data-start-new>Empezar otra</button>
+</div>
+</div>
+</section>
+<section class="parques-screen grid-cols-[minmax(0,1fr)_20.625rem] grid-rows-[auto_1fr] tall:grid-cols-[minmax(0,1fr)] tall:grid-rows-[auto_1fr_auto_auto]" data-screen="setup" hidden>
+<header class="col-span-full flex items-center gap-2.5"><a class="back-home parques-back" href="../../index.html" aria-label="Volver a la sala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M13 4l-8 8 8 8M5 12h15"/></svg></a><h1 class="flex-1 font-display text-[2.5rem] leading-none tall:text-[min(2.5rem,10.3vw)] font-normal">Parqués</h1><button class="flex h-13 flex-none cursor-pointer items-center gap-2.5 bg-control px-3.5 text-lg font-extrabold" type="button" data-open-options><svg class="size-6.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M3 7h8M17 7h4M3 17h4M13 17h8"/><circle cx="14" cy="7" r="3"/><circle cx="10" cy="17" r="3"/></svg>Opciones</button></header>
+<div class="parques-panel">
+<div class="grid gap-2"><h2 class="parques-heading">¿Cuántos juegan?</h2><div class="grid grid-cols-5 gap-2" role="group" aria-label="¿Cuántos juegan?" data-player-count></div></div>
+<ul class="grid flex-1 grid-cols-1 content-start gap-2 [--row-height:5rem] data-crowded:[--row-height:3.5rem] tall:[--row-height:3.75rem] tall:data-crowded:[--row-height:3rem]" aria-label="Jugadores" data-seats></ul>
+</div>
+<div class="grid grid-rows-[1fr_auto] gap-3 tall:contents">
+<div class="parques-panel tall:flex-row tall:items-center tall:gap-3.5">
+<div class="grid gap-2 tall:flex-1"><h2 class="parques-heading">Fichas por color</h2><div class="grid grid-cols-3 gap-2" role="group" aria-label="Fichas por color" data-pawn-count></div></div>
+<div class="grid flex-none justify-items-center gap-1.5"><div class="h-65.5 tall:h-26 [&>svg]:h-full" data-preview></div><p class="text-base text-soft" data-board-name></p></div>
+</div>
+<button class="parques-main-button" type="button" data-start>Empezar</button>
+</div>
+</section>
+<div class="fixed inset-0 z-10 grid place-items-center bg-tile-edge/72 p-3" role="dialog" aria-modal="true" aria-labelledby="picker-title" data-color-picker hidden>
+<div class="grid w-full max-w-96 gap-3.5 bg-card p-4"><h2 class="parques-heading text-center" id="picker-title" data-picker-title></h2><div class="grid grid-cols-3 gap-2.5 has-[>:nth-child(4):last-child]:grid-cols-2 [&>button]:h-20 [&>button]:w-full" data-swatches></div></div>
+</div>
+<section class="parques-screen grid-cols-[minmax(0,1fr)_32.5rem] grid-rows-[auto_auto_1fr] tall:grid-cols-[minmax(0,1fr)] tall:h-safe-screen tall:grid-rows-[auto_minmax(0,1fr)]" data-screen="options" hidden>
+<header class="col-span-full flex items-center gap-3.5"><button class="parques-back" type="button" aria-label="Volver a los jugadores" data-close-options><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M13 4l-8 8 8 8M5 12h15"/></svg></button><h1 class="flex-1 font-display text-[2.625rem] leading-none tall:text-[min(2.625rem,10.8vw)] font-normal">Opciones</h1><button class="h-13 flex-none cursor-pointer bg-mango px-7 font-display text-[1.5625rem] font-normal text-ink" type="button" data-close-options>Listo</button></header>
+<div class="contents tall:flex tall:flex-col tall:gap-2.5 tall:overflow-y-auto">
+<div class="parques-panel tall:flex-none">
+<button class="parques-switch-row" type="button" role="switch" aria-checked="false" data-switch="hasSoplo"><span class="grid gap-0.75"><span class="parques-switch-label">Activar soplo</span><span class="parques-explanation">Si puedes matar una ficha y no la matas, la tuya va a la cárcel.</span></span><span class="parques-switch" aria-hidden="true"></span></button>
+</div>
+<div class="parques-panel tall:flex-none col-start-2 row-span-2 row-start-2">
+<button class="parques-switch-row" type="button" role="switch" aria-checked="false" data-switch="hasEffects"><span class="grid gap-0.75"><span class="parques-switch-label">Activar ayudas y trampas</span><span class="parques-explanation" data-effects-on hidden>Están escondidas en el tablero. Toca una para apagarla o encenderla.</span><span class="parques-explanation" data-effects-off>El escudo te salva, el impulso te adelanta y la mina te devuelve.</span></span><span class="parques-switch" aria-hidden="true"></span></button>
+<div class="grid gap-1.5 [--chip-accent:var(--color-buff)]" role="group" aria-label="Ayudas"><h2 class="text-[1.0625rem] leading-tight font-extrabold text-buff">Ayudas</h2><div class="grid grid-cols-3 gap-2" data-buffs></div></div>
+<div class="grid gap-1.5 [--chip-accent:var(--color-debuff)]" role="group" aria-label="Trampas"><h2 class="text-[1.0625rem] leading-tight font-extrabold text-debuff">Trampas</h2><div class="grid grid-cols-3 gap-2" data-debuffs></div></div>
+</div>
+<div class="parques-panel tall:flex-none">
+<button class="parques-switch-row h-28 bg-row px-3 tall:h-13" type="button" role="switch" aria-checked="false" data-switch="hasSound"><svg class="size-7 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9c1.4 1.8 1.4 4.2 0 6M20 6.5c2.7 3.3 2.7 7.7 0 11"/></svg><span class="parques-switch-label flex-1">Sonido</span><span class="parques-switch" aria-hidden="true"></span></button>
+<button class="parques-switch-row h-28 bg-row px-3 tall:h-auto tall:min-h-13 tall:py-0.5" type="button" role="switch" aria-checked="false" data-switch="hasVibration"><svg class="size-7 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M8 4h8v16H8zM4 8v8M1 10v4M20 8v8M23 10v4"/></svg><span class="grid flex-1 gap-0.75"><span class="parques-switch-label">Vibración</span><span class="parques-explanation" data-no-vibration hidden>Este equipo no permite vibrar desde el navegador.</span></span><span class="parques-switch" aria-hidden="true"></span></button>
+<div class="grid gap-2"><h2 class="parques-heading">Colores de la pantalla</h2><div class="parques-look grid grid-cols-3 gap-2" role="group" aria-label="Colores de la pantalla" data-look></div></div>
+</div>
+</div>
+</section>
+<section class="h-safe-screen" data-screen="match" hidden></section>
+<section class="parques-screen grid-cols-[minmax(0,1fr)_26.875rem] grid-rows-[1fr_auto] tall:grid-cols-[minmax(0,1fr)] tall:grid-rows-[1fr_auto_auto_auto]" data-screen="win" hidden>
+<div class="relative flex min-h-0 flex-col items-center justify-evenly overflow-hidden bg-card px-4">
+<div class="bg-rays absolute inset-0 [--rays-center:45%]" aria-hidden="true" data-confetti></div>
+<div class="relative aspect-[216/168] h-62.5 min-h-0 shrink tall:h-28" aria-hidden="true">
+<svg class="absolute inset-0 size-full" viewBox="-108 -74 216 168"><polygon class="fill-star stroke-ink" points="0,-70 17.7,-24.4 66.6,-21.6 28.6,9.3 41.1,56.6 0,30.1 -41.1,56.6 -28.6,9.3 -66.6,-21.6 -17.7,-24.4" stroke-width="3" stroke-linejoin="round"/></svg>
+<div class="parques-win-pawns" data-win-pawns></div>
+</div>
+<h1 class="parques-win-title" data-win-title></h1>
+</div>
+<div class="parques-panel">
+<div><h2 class="parques-heading">¿Quiénes siguen?</h2><p class="mt-0.5 text-base leading-tight text-soft" data-win-hint>Toca la equis de quien ya se va.</p></div>
+<ul class="grid flex-1 grid-cols-1 content-start gap-2 [--row-height:3.5rem] tall:gap-1.5 tall:[--row-height:3rem]" data-win-players></ul>
+</div>
+<div class="grid grid-cols-2 items-center gap-2.5 tall:order-last"><a class="grid min-h-12.5 place-items-center text-[1.0625rem] whitespace-nowrap text-soft underline" href="../../index.html">Volver a la sala</a><button class="min-h-12.5 cursor-pointer bg-control font-display text-2xl font-normal whitespace-nowrap" type="button" data-new-match>Nueva partida</button></div>
+<button class="parques-main-button" type="button" data-rematch>Revancha</button>
+</section>
+</body>
+</html>

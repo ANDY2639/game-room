@@ -4,6 +4,7 @@
 @source '../www/games/dice';
 @source '../www/games/coin-flip';
 @source '../www/games/turns';
+@source '../www/games/parques';
 
 /* Tablet in landscape is the starting point. */
 @custom-variant roomy (@media (width > 1100px) and (height > 700px) and (aspect-ratio >= 1));
@@ -47,6 +48,17 @@
   --color-finger-lime: #c4ec3f;
   --color-finger-cyan: #4fe0ee;
 
+  /* Colours by role, for a game that also has a light look. */
+  --color-card: var(--color-tile);
+  --color-row: var(--color-ground);
+  --color-control: var(--color-panel);
+  --color-content: var(--color-cream);
+  --color-machine: var(--color-soft);
+  --color-machine-content: var(--color-ink);
+  --color-buff: var(--color-finger-green);
+  --color-debuff: var(--color-rose);
+  --color-mark: var(--color-ink);
+
   --shadow-tile: 0 6px 0 var(--color-tile-edge);
   --shadow-tile-pressed: 0 2px 0 var(--color-tile-edge);
   --shadow-arrow: 0 5px 0 var(--color-mango-edge);
@@ -62,6 +74,8 @@
   --animate-streak: streak 500ms ease-out both;
   --animate-flood: grow 550ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
   --animate-pop: grow 450ms 350ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  --animate-parques-die: tumble 360ms linear infinite;
+  --animate-parques-pop: grow 260ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
 
   @keyframes burst {
     from {
@@ -116,6 +130,24 @@
     }
   }
 
+  @keyframes tumble {
+    25% {
+      transform: translateY(-14%) rotate(90deg);
+    }
+
+    50% {
+      transform: rotate(180deg);
+    }
+
+    75% {
+      transform: translateY(-9%) rotate(270deg);
+    }
+
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
   @keyframes streak {
     from {
       opacity: 0.6;
@@ -154,6 +186,44 @@
   flex-basis: calc((100vw - var(--gutter)) / var(--visible-cards) - var(--gap));
 }
 
+/* Parqués: what its drawings and its signs use in both looks. */
+@theme {
+  --color-gold: #ffd23f;
+  --color-rose: #ff8a94;
+  --color-star: #e06a00;
+  --color-sign-buff: #0b7a43;
+  --color-sign-debuff: #8f1414;
+  --color-sign-exit: #7a3608;
+  --color-sign-jail: #2a0509;
+  --color-sign-capture: #a33a00;
+  --color-sign-soplo: #6b1f9c;
+  --color-sign-leap: #1b4fc4;
+  --color-sign-ray: rgb(255 255 255 / 0.13);
+  --color-shade-soplo: rgb(38 8 58 / 0.66);
+  --color-bar: #8fa39b;
+  --color-bar-shade: #3b4a45;
+
+  --background-image-jail-bars:
+    repeating-linear-gradient(90deg, transparent 0 62px, var(--color-ink) 62px 65px, var(--color-bar) 65px 71px, var(--color-bar-shade) 71px 77px, var(--color-ink) 77px 80px),
+    radial-gradient(circle, rgb(120 8 20 / 0.55), rgb(10 2 4 / 0.88));
+}
+
+/* The light look of Parqués. No other page has this class. */
+.parques-light {
+  --color-ground: #c9e6ce;
+  --color-card: #fffaf0;
+  --color-row: #e0f0e3;
+  --color-control: #b9ddc1;
+  --color-content: #12382d;
+  --color-soft: #41685a;
+  --color-faint: #5f8273;
+  --color-machine: #12382d;
+  --color-machine-content: #fff6e0;
+  --color-buff: #0a7d62;
+  --color-debuff: #b3152f;
+  --color-mark: #ffffff;
+}
+
 /* The whole screen, without what the device keeps for itself. */
 @utility h-safe-screen {
   height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
@@ -167,7 +237,7 @@
 
 /* Sixteen soft rays, for a celebration. */
 @utility bg-rays {
-  background: repeating-conic-gradient(from -4deg at 50% 60%, color-mix(in srgb, var(--color-mango) 22%, transparent) 0 8deg, transparent 8deg 22.5deg);
+  background: repeating-conic-gradient(from -4deg at 50% var(--rays-center, 60%), color-mix(in srgb, var(--color-mango) 22%, transparent) 0 8deg, transparent 8deg 22.5deg);
 }
 
 @utility scrollbar-none {
@@ -455,5 +525,1089 @@
 
   @variant motion-safe {
     animation: var(--animate-pop);
+  }
+}
+
+/* The screens around a match of Parqués. On a computer everything grows with the text size of the page. */
+@utility parques-screen {
+  display: grid;
+  gap: 0.75rem;
+  min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  padding: 0.75rem 0.875rem;
+
+  @variant tall {
+    gap: 0.625rem;
+    padding: 0.625rem 0.75rem 0.75rem;
+  }
+}
+
+/* Its marks win over the shared look of the link to the home screen. */
+@utility parques-back {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.25rem !important;
+  height: 3.25rem !important;
+  border: 0 !important;
+  background: var(--color-control) !important;
+  color: var(--color-content) !important;
+  cursor: pointer;
+
+  & svg {
+    width: 1.75rem !important;
+    height: 1.75rem !important;
+  }
+}
+
+@utility parques-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.625rem;
+  padding: 0.8125rem 0.875rem;
+  background: var(--color-card);
+}
+
+@utility parques-heading {
+  font: 1.4375rem / 1.1 var(--font-display);
+}
+
+@utility parques-choice {
+  height: 3.125rem;
+  background: var(--color-control);
+  font: 1.6875rem / 1 var(--font-display);
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    background: var(--color-mango);
+    color: var(--color-ink);
+  }
+
+  .parques-look & {
+    font: 800 1rem / 1 var(--font-sans);
+  }
+}
+
+@utility parques-main-button {
+  height: 4.625rem;
+  margin-bottom: 0.4375rem;
+  background: var(--color-mango);
+  box-shadow: 0 0.4375rem 0 var(--color-mango-edge);
+  color: var(--color-ink);
+  font: 2.375rem / 1 var(--font-display);
+  cursor: pointer;
+
+  &:active {
+    box-shadow: 0 0.125rem 0 var(--color-mango-edge);
+    translate: 0 0.3125rem;
+  }
+}
+
+/* The row of a player. The list gives --row-height. */
+@utility parques-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: var(--row-height);
+  background: var(--color-row);
+  font-size: 1.3125rem;
+  font-weight: 800;
+
+  &[data-active] {
+    background: var(--color-control);
+  }
+}
+
+@utility parques-swatch {
+  flex: none;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+
+  & > svg {
+    width: 2.125rem;
+  }
+}
+
+/* The colour of a player, --player, with the number of their turn. */
+@utility parques-color {
+  flex: none;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  background: var(--player);
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    box-shadow: inset 0 0 0 0.3125rem var(--color-content);
+  }
+}
+
+@utility parques-turn {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font: 1.5rem / 1 var(--font-display);
+
+  /* A colour that nobody has. */
+  &:empty {
+    visibility: hidden;
+  }
+}
+
+@utility parques-name {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  margin-left: -0.5rem;
+  padding-left: 0.875rem;
+  text-overflow: ellipsis;
+  user-select: text;
+
+  &::placeholder {
+    color: inherit;
+    opacity: 1;
+  }
+
+  /* The row has no room for the ring around the field. */
+  .parques-row &:focus-visible {
+    outline-offset: -4px !important;
+  }
+}
+
+@utility parques-kind {
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 7.875rem;
+  background: var(--color-control);
+  font-size: 1.0625rem;
+  cursor: pointer;
+
+  &[data-machine] {
+    background: var(--color-machine);
+    color: var(--color-machine-content);
+  }
+
+  & > svg {
+    width: 1.5rem;
+  }
+}
+
+@utility parques-remove {
+  flex: none;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  background: var(--color-control);
+  cursor: pointer;
+
+  & > svg {
+    width: 1.5rem;
+  }
+}
+
+@utility parques-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+@utility parques-switch-label {
+  font: 1.375rem / 1.1 var(--font-display);
+}
+
+@utility parques-explanation {
+  color: var(--color-soft);
+  font-size: 0.96875rem;
+  line-height: 1.2;
+}
+
+/* What the eye sees of a switch: the button around it already says it to a screen reader. */
+@utility parques-switch {
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: 4.75rem;
+  height: 2.625rem;
+  padding: 0.3125rem;
+  background: var(--color-row);
+  box-shadow: inset 0 0 0 0.125rem var(--color-faint);
+  font-size: 1rem;
+  font-weight: 800;
+  text-align: center;
+
+  &::before {
+    width: 2rem;
+    height: 2rem;
+    background: var(--color-soft);
+    content: '';
+  }
+
+  &::after {
+    flex: 1;
+    content: 'No';
+  }
+
+  [aria-checked='true'] & {
+    flex-direction: row-reverse;
+    background: var(--color-mango);
+    box-shadow: none;
+    color: var(--color-ink);
+
+    &::before {
+      background: var(--color-ink);
+    }
+
+    &::after {
+      content: 'Sí';
+    }
+  }
+}
+
+/* A buff or a debuff: on, filled and with a tick; off, hollow, dashed and faded. Its group gives --chip-accent. */
+@utility parques-chip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1875rem;
+  height: 5rem;
+  padding-top: 0.25rem;
+  border: 0.125rem dashed var(--color-faint);
+  color: var(--color-soft);
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+
+  &:enabled {
+    cursor: pointer;
+  }
+
+  &[aria-pressed='true'] {
+    border: 0.125rem solid var(--chip-accent);
+    background: var(--color-control);
+    color: var(--color-content);
+  }
+
+  @variant tall {
+    height: 4.875rem;
+    font-size: 0.875rem;
+    line-height: 1;
+  }
+}
+
+@utility parques-chip-mark {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  box-shadow: inset 0 0 0 0.125rem var(--color-faint);
+
+  & > svg {
+    width: 0.875rem;
+    visibility: hidden;
+  }
+
+  [aria-pressed='true'] > & {
+    background: var(--chip-accent);
+    box-shadow: none;
+    color: var(--color-mark);
+
+    & > svg {
+      visibility: visible;
+    }
+  }
+}
+
+@utility parques-chip-icon {
+  width: 2.75rem;
+  filter: grayscale(1);
+  opacity: 0.5;
+
+  [aria-pressed='true'] > & {
+    filter: none;
+    opacity: 1;
+  }
+
+  @variant tall {
+    width: 2.125rem;
+  }
+}
+
+@utility parques-chip-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0 0.25rem;
+  font-size: 0.8125rem;
+
+  [aria-pressed='true'] > & {
+    background: var(--color-mango);
+    color: var(--color-ink);
+  }
+}
+
+/* The pawns of the winner under the star, the ones at the ends a little higher. */
+@utility parques-win-pawns {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+
+  & > svg {
+    width: 25%;
+  }
+
+  & > svg:first-child,
+  & > svg:last-child {
+    translate: 0 -18%;
+  }
+}
+
+@utility parques-win-title {
+  position: relative;
+  max-width: 100%;
+  padding: 0.5rem 1.5rem 0.625rem;
+  box-shadow: 0 0 0 0.25rem var(--color-content);
+  color: var(--color-cream);
+  font: 3.625rem / 1 var(--font-display);
+  overflow-wrap: anywhere;
+  text-align: center;
+  text-wrap: balance;
+
+  &[data-long] {
+    font-size: 2.625rem;
+  }
+
+  @variant tall {
+    font-size: 2.625rem;
+
+    &[data-long] {
+      font-size: 1.875rem;
+    }
+  }
+}
+
+/* The match of Parqués. Every length is a multiple of --unit, a pixel of the approved screens (962x601 in landscape and
+   390x844 in portrait), and --board-unit is a unit of the drawing of the board. In portrait the board leaves free the
+   rows that the signs of the events use. */
+@utility parques-match {
+  container-type: size;
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+@utility parques-table {
+  --unit: min(100cqh / 601, 100cqw / 962);
+  --touch: max(48px, calc(var(--unit) * 48));
+  --board-unit: calc(var(--unit) * 589 / 760);
+  --board-width: 760;
+  --board-middle: 50%;
+
+  position: absolute;
+  inset: 0;
+
+  &[data-board='six'] {
+    --board-width: 846;
+  }
+
+  @variant tall {
+    --unit: min(100cqw / 390, 100cqh / 844);
+    --board-unit: calc(var(--unit) * 386 / 760);
+    --board-middle: 56.1%;
+
+    &[data-board='six'] {
+      --board-unit: calc(var(--unit) * 386 / 846);
+
+      /* They would be smaller than anyone can read. */
+      & text {
+        display: none;
+      }
+    }
+  }
+}
+
+@utility parques-place {
+  position: absolute;
+  top: var(--board-middle);
+  left: 50%;
+  width: calc(var(--board-unit) * var(--board-width));
+  height: calc(var(--board-unit) * 760);
+  translate: -50% -50%;
+
+  & > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* A point in the middle of the star: whatever is inside moves from there. */
+@utility parques-origin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+
+/* A finger never touches it: the board finds the nearest pawn. */
+@utility parques-pawn {
+  position: absolute;
+  top: calc(var(--board-unit) * -17);
+  left: calc(var(--board-unit) * -17);
+  width: calc(var(--board-unit) * 34);
+  height: calc(var(--board-unit) * 34);
+  pointer-events: none;
+
+  & > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+}
+
+@utility parques-bubble {
+  position: absolute;
+  display: flex;
+  gap: calc(var(--unit) * 5);
+  padding: calc(var(--unit) * 6);
+  border: calc(var(--unit) * 2) solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-cream);
+  translate: -50% -50%;
+  pointer-events: auto;
+}
+
+@utility parques-bubble-number {
+  width: var(--touch);
+  height: var(--touch);
+  border: calc(var(--unit) * 2) solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-mango);
+  color: var(--color-ink);
+  font: calc(var(--touch) * 0.62) / 1 var(--font-display);
+  cursor: pointer;
+}
+
+/* Half of it covers the edge of the bubble, and the other half points at the pawn. */
+@utility parques-bubble-tail {
+  --side: calc(var(--board-unit) * 22);
+
+  position: absolute;
+  top: calc(var(--side) / -2);
+  left: calc(var(--side) / -2);
+  width: var(--side);
+  height: var(--side);
+
+  &::before {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: solid var(--color-ink);
+    border-width: calc(var(--unit) * 2) calc(var(--unit) * 2) 0 0;
+    background: linear-gradient(45deg, transparent 38%, var(--color-cream) 38%);
+    content: '';
+  }
+
+  &[data-side='left']::before {
+    rotate: 45deg;
+  }
+
+  &[data-side='top']::before {
+    rotate: 135deg;
+  }
+
+  &[data-side='right']::before {
+    rotate: 225deg;
+  }
+
+  &[data-side='bottom']::before {
+    rotate: 315deg;
+  }
+}
+
+/* A player's card, turned towards them: --turn is how much. The active one has its parts in a column, or side by side
+   where there is little height. */
+@utility parques-card {
+  --turn: 0;
+  --length: 174;
+  --edge: calc(var(--unit) * 6);
+  --die: 62;
+  --card-gap: 15;
+  --card-parts: 'name' 'dice' 'words' 'actions' / minmax(0, 1fr);
+  --action-flow: row;
+  --three-action-columns: repeat(2, minmax(0, 1fr));
+  --main-action-span: 1 / -1;
+
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--unit) * 3);
+  inline-size: calc(var(--unit) * var(--length));
+  block-size: calc(var(--unit) * 100);
+  padding-block: calc(var(--unit) * 6);
+  padding-inline: calc(var(--unit) * 12);
+  border-block-end: calc(var(--unit) * 10) solid var(--player);
+  background: var(--color-card);
+  overflow: hidden;
+
+  &[data-crowded] {
+    gap: 0;
+    padding-block: calc(var(--unit) * 3);
+  }
+
+  &[data-seat^='top'] {
+    --turn: 180;
+
+    top: var(--edge);
+    rotate: 180deg;
+  }
+
+  &[data-seat^='bottom'] {
+    bottom: var(--edge);
+  }
+
+  &[data-seat$='left'] {
+    left: var(--edge);
+  }
+
+  &[data-seat$='right'] {
+    right: var(--edge);
+  }
+
+  &[data-active] {
+    --edge: calc(var(--unit) * 9);
+    --length: 168;
+
+    display: grid;
+    grid-template: var(--card-parts);
+    align-items: center;
+    gap: calc(var(--unit) * var(--card-gap)) calc(var(--unit) * 12);
+    block-size: auto;
+    padding: calc(var(--unit) * 12);
+    border: 0;
+    background: var(--player);
+    box-shadow: 0 0 0 calc(var(--unit) * 4) var(--color-content);
+    color: var(--color-cream);
+    overflow: visible;
+
+    &.text-ink {
+      color: var(--color-ink);
+    }
+  }
+
+  &[data-asking] {
+    --card-gap: 7;
+  }
+
+  [data-board='six'] > & {
+    --length: 194;
+    --card-gap: 5;
+    --die: 46;
+
+    &[data-active] {
+      --length: 160;
+    }
+  }
+
+  @variant landscape {
+    &[data-seat='left'],
+    &[data-seat='right'] {
+      --turn: 90;
+      --length: 176;
+      --card-gap: 6;
+      --die: 52;
+      --card-parts: 'name words' 'dice actions' / auto minmax(0, 1fr);
+      --action-flow: column;
+      --three-action-columns: none;
+      --main-action-span: auto;
+
+      top: 50%;
+      block-size: calc(var(--unit) * 92);
+      translate: 0 -50%;
+      writing-mode: vertical-rl;
+
+      &[data-active] {
+        --length: 366;
+
+        block-size: auto;
+      }
+    }
+
+    &[data-seat='right'] {
+      --turn: 270;
+
+      rotate: 180deg;
+    }
+
+    /* Out of the way of the card that has grown at a corner. */
+    [data-active-seat^='top'] > &[data-seat='left'],
+    [data-active-seat^='top'] > &[data-seat='right'] {
+      top: calc(50% + var(--unit) * 74.5);
+    }
+
+    [data-active-seat^='bottom'] > &[data-seat='left'],
+    [data-active-seat^='bottom'] > &[data-seat='right'] {
+      top: calc(50% - var(--unit) * 74.5);
+    }
+  }
+
+  @variant tall {
+    --length: 183;
+    --edge: calc(var(--unit) * 8);
+    --die: 50;
+    --card-gap: 8;
+
+    &[data-seat^='top'] {
+      top: auto;
+      bottom: calc(67.4% + var(--unit) * 8);
+    }
+
+    /* As high as the last row, with the buttons, leaves them. */
+    &[data-seat^='bottom'] {
+      top: calc(79.6% + var(--unit) * 5);
+      bottom: auto;
+      block-size: min(var(--unit) * 100, 20.4cqh - var(--touch) - var(--unit) * 18);
+    }
+
+    &[data-active] {
+      --edge: calc(var(--unit) * 12);
+      --length: 176;
+    }
+
+    &[data-active][data-seat^='top'] {
+      top: var(--edge);
+      bottom: auto;
+    }
+
+    /* Side by side: a question, the players below, and everyone around the board for six. */
+    &[data-active][data-asking],
+    &[data-active][data-seat^='bottom'],
+    [data-board='six'] > &[data-active] {
+      --length: 366;
+      --card-gap: 5;
+      --die: 46;
+      --card-parts: 'name words' 'dice actions' / auto minmax(0, 1fr);
+      --action-flow: column;
+      --three-action-columns: none;
+      --main-action-span: auto;
+
+      padding-block: calc(var(--unit) * 7);
+    }
+
+    &[data-active][data-seat^='bottom'] {
+      top: auto;
+      bottom: calc(var(--touch) + var(--unit) * 16);
+      block-size: auto;
+    }
+
+    /* Between the two buttons of the last row. */
+    [data-active-seat^='bottom'] > &[data-seat^='bottom']:not([data-active]) {
+      --length: 262;
+
+      inset: auto auto calc(var(--unit) * 8) 50%;
+      flex-flow: row wrap;
+      align-content: center;
+      justify-content: flex-start;
+      column-gap: calc(var(--unit) * 8);
+      row-gap: 0;
+      block-size: var(--touch);
+      padding-block: 0;
+      border-block-end-width: calc(var(--unit) * 5);
+      translate: -50% 0;
+    }
+
+    [data-board='six'] > &:not([data-active]) {
+      --length: 183;
+
+      gap: 0;
+      block-size: calc(var(--unit) * 76);
+      padding-block: calc(var(--unit) * 2);
+      border-block-end-width: calc(var(--unit) * 6);
+    }
+
+    [data-board='six'] > &[data-seat^='top']:not([data-active]) {
+      top: calc(var(--unit) * 134);
+      bottom: auto;
+    }
+
+    /* The players of the sides, right over the board. */
+    &[data-seat='left'],
+    &[data-seat='right'] {
+      top: calc(var(--unit) * 214);
+    }
+
+    &[data-seat='left'][data-active],
+    &[data-seat='right'][data-active] {
+      top: var(--edge);
+    }
+  }
+}
+
+@utility parques-card-name {
+  flex: none;
+  overflow: hidden;
+  font: calc(var(--unit) * 24) / 1.15 var(--font-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  [data-crowded] > & {
+    font-size: calc(var(--unit) * 21);
+  }
+
+  [data-active] > & {
+    grid-area: name;
+    font-size: calc(var(--unit) * 29);
+    line-height: 1.05;
+  }
+
+  @variant tall {
+    [data-board='six'] > :not([data-active]) > & {
+      font-size: calc(var(--unit) * 20);
+    }
+  }
+}
+
+@utility parques-card-line {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--unit) * 6);
+  color: var(--color-soft);
+  font-size: calc(var(--unit) * 15.5);
+  line-height: 1.25;
+  white-space: nowrap;
+
+  & svg {
+    width: calc(var(--unit) * 20);
+    height: calc(var(--unit) * 20);
+    color: var(--color-content);
+  }
+
+  [data-crowded] > & {
+    font-size: calc(var(--unit) * 14.5);
+    line-height: 1.1;
+
+    & svg {
+      width: calc(var(--unit) * 15);
+      height: calc(var(--unit) * 15);
+    }
+  }
+
+  @variant tall {
+    [data-board='six'] &,
+    [data-active-seat^='bottom'] > [data-seat^='bottom'] > & {
+      font-size: calc(var(--unit) * 13);
+      line-height: 1.1;
+
+      & svg {
+        width: calc(var(--unit) * 14);
+        height: calc(var(--unit) * 14);
+      }
+    }
+  }
+}
+
+/* A drawing in a line of the card. */
+@utility parques-card-icon {
+  display: block;
+
+  & > svg {
+    display: block;
+  }
+}
+
+@utility parques-dice {
+  grid-area: dice;
+  position: relative;
+  display: flex;
+  gap: calc(var(--unit) * 10);
+
+  /* The last throw, still there to be read, is not one to be played. */
+  &[data-old] {
+    opacity: 0.72;
+  }
+
+  /* Touching them throws them: enough for a finger, however small they are. */
+  &[data-ready] {
+    cursor: pointer;
+
+    &::after {
+      position: absolute;
+      inset: min(0px, (var(--unit) * var(--die) - var(--touch)) / 2);
+      content: '';
+    }
+  }
+}
+
+@utility parques-die {
+  width: calc(var(--unit) * var(--die));
+  height: calc(var(--unit) * var(--die));
+
+  & > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  &[data-rolling] {
+    @variant motion-safe {
+      animation: var(--animate-parques-die);
+    }
+  }
+
+  &[data-rolling]:last-child:not(:first-child) {
+    animation-direction: reverse;
+  }
+}
+
+@utility parques-instruction {
+  grid-area: words;
+  font-size: calc(var(--unit) * 17);
+  font-weight: 800;
+  line-height: 1.1;
+
+  [data-asking] > & {
+    font: calc(var(--unit) * 26) / 1.1 var(--font-display);
+  }
+
+  @variant landscape {
+    [data-board='six'] > [data-asking] > & {
+      font-size: calc(var(--unit) * 19);
+    }
+  }
+
+  @variant tall {
+    [data-asking] > & {
+      font-size: calc(var(--unit) * 17.5);
+    }
+  }
+}
+
+@utility parques-headline {
+  display: block;
+  font: calc(var(--unit) * 32) / 1.05 var(--font-display);
+
+  @variant landscape {
+    [data-seat='left'] &,
+    [data-seat='right'] & {
+      display: inline;
+      font-size: calc(var(--unit) * 24);
+    }
+  }
+
+  @variant tall {
+    [data-seat^='bottom'] &,
+    [data-board='six'] & {
+      display: inline;
+      font-size: calc(var(--unit) * 24);
+    }
+  }
+}
+
+@utility parques-actions {
+  grid-area: actions;
+  display: grid;
+  grid-auto-flow: var(--action-flow);
+  grid-auto-columns: minmax(0, 1fr);
+  gap: calc(var(--unit) * 8);
+
+  &:empty {
+    display: none;
+  }
+
+  &[data-count='3'] {
+    grid-template-columns: var(--three-action-columns);
+  }
+
+  &[data-count='3'] > :first-child {
+    grid-column: var(--main-action-span);
+  }
+
+  /* The questions have their two answers side by side, except in the tall card of the board for four. */
+  @variant landscape {
+    [data-board='six'] > [data-asking] > & {
+      grid-auto-flow: column;
+    }
+  }
+}
+
+@utility parques-action {
+  block-size: max(48px, calc(var(--unit) * 50));
+  background: var(--color-ink);
+  color: var(--color-cream);
+  font: calc(var(--unit) * 18) / 1 var(--font-display);
+  white-space: nowrap;
+  cursor: pointer;
+
+  [data-count='1'] > &,
+  [data-count='3'] > &:first-child {
+    font-size: calc(var(--unit) * 27);
+  }
+
+  @variant tall {
+    [data-seat^='bottom'] [data-count='3'] > &,
+    [data-board='six'] [data-count='3'] > & {
+      font-size: calc(var(--unit) * 16);
+    }
+  }
+
+  @variant landscape {
+    [data-seat='left'] [data-count='3'] > &:first-child,
+    [data-seat='right'] [data-count='3'] > &:first-child {
+      font-size: calc(var(--unit) * 18);
+    }
+  }
+}
+
+@utility parques-answer {
+  min-block-size: 48px;
+  margin-block-end: calc(var(--unit) * 6);
+  padding-block: calc(var(--unit) * 6);
+  background: var(--color-mango);
+  box-shadow: 0 calc(var(--unit) * 6) 0 var(--color-mango-edge);
+  color: var(--color-ink);
+  font-size: calc(var(--unit) * 15.5);
+  font-weight: 800;
+  line-height: 1.05;
+  cursor: pointer;
+
+  /* Mango does not stand out on the light colours. */
+  .text-ink & {
+    background: var(--color-cream);
+  }
+
+  @variant landscape {
+    [data-board='six'] & {
+      font-size: calc(var(--unit) * 13);
+    }
+  }
+
+  @variant tall {
+    [data-seat^='bottom'] &,
+    [data-board='six'] & {
+      padding-block: 0;
+      font-size: calc(var(--unit) * 13);
+    }
+  }
+}
+
+@utility parques-answer-number {
+  display: block;
+  font: calc(var(--unit) * 54) / 1 var(--font-display);
+
+  @variant landscape {
+    [data-board='six'] & {
+      font-size: calc(var(--unit) * 30);
+    }
+  }
+
+  @variant tall {
+    font-size: calc(var(--unit) * 40);
+
+    [data-seat^='bottom'] &,
+    [data-board='six'] & {
+      display: inline;
+      font-size: calc(var(--unit) * 26);
+    }
+  }
+}
+
+/* The way out and the sound, at the side where no card has grown. */
+@utility parques-nav {
+  position: absolute;
+  left: calc(var(--unit) * 6);
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  background: var(--color-control);
+  cursor: pointer;
+
+  & > svg {
+    width: 54%;
+  }
+
+  &[data-nav='back'] {
+    bottom: calc(50% + var(--unit) * 6);
+  }
+
+  &[data-nav='sound'] {
+    top: calc(50% + var(--unit) * 6);
+  }
+
+  [data-active-seat$='left'] > & {
+    right: calc(var(--unit) * 6);
+    left: auto;
+  }
+
+  /* Between the corner cards and the board, where no card ever reaches. */
+  @variant landscape {
+    [data-board='six'] > & {
+      right: auto;
+      left: calc(var(--unit) * 206);
+    }
+
+    [data-board='six'] > &[data-nav='back'] {
+      top: calc(var(--unit) * 7);
+      bottom: auto;
+    }
+
+    [data-board='six'] > &[data-nav='sound'] {
+      top: auto;
+      bottom: calc(var(--unit) * 7);
+    }
+  }
+
+  @variant tall {
+    &[data-nav] {
+      inset: auto auto calc(var(--unit) * 8) calc(var(--unit) * 8);
+    }
+
+    &[data-nav='sound'] {
+      right: calc(var(--unit) * 8);
+      left: auto;
+    }
+  }
+}
+
+@utility parques-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+
+  @variant motion-safe {
+    animation: var(--animate-parques-pop);
+  }
+}
+
+@utility parques-sign {
+  position: absolute;
+  inset: 0;
+
+  @variant motion-safe {
+    animation: var(--animate-parques-pop);
   }
 }
