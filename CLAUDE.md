@@ -28,6 +28,8 @@ A collection of family games for one shared tablet, also installable on phones. 
 
 A game is on when its entry in `www/src/games.js` has `isReady: true`. Never turn one on without asking.
 
+While the owner tries a game, wrap its entry in `tryOut(…)`: its card opens on the local server (`pnpm dev`), so the owner enters from the home screen, and still shows "Pronto" on the website and in the app. Do this for every new game as soon as it can be played, and replace it with `turnOn(…)` once approved.
+
 ## Stack
 
 - HTML, CSS and JavaScript ES modules. No UI framework and no TypeScript.

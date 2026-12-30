@@ -71,6 +71,10 @@ describe('dev server', () => {
     assert.doesNotMatch((await get('/main.js')).body, /EventSource/);
   });
 
+  it('marks its pages as the place where games are tried', async () => {
+    assert.match((await get('/')).body, /<html data-shows-trials>/);
+  });
+
   it('rebuilds the styles and reloads the page when code changes', async () => {
     const before = builds;
     assert.equal(await nextEvent(() => writeFile(join(folder, 'www/main.js'), 'export const changed = true;')), 'page');

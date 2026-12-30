@@ -25,13 +25,16 @@ function resolvePublicFile(publicFolder, url) {
   return file;
 }
 
+// Lets the home screen open the games on trial. The published pages never carry the mark.
+const showTrials = (html) => html.replace('<html', '<html data-shows-trials');
+
 async function serveFile(publicFolder, url, response) {
   try {
     const file = resolvePublicFile(publicFolder, url);
     const type = TYPES[extname(file)] ?? 'application/octet-stream';
     const content = await readFile(file);
     response.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' });
-    response.end(type === HTML ? addReloadClient(content.toString()) : content);
+    response.end(type === HTML ? addReloadClient(showTrials(content.toString())) : content);
   } catch {
     response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
     response.end('Not found');

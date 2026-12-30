@@ -1,6 +1,9 @@
 // A game that is not ready shows as "Pronto" and cannot be opened.
 const upcoming = (id, title, players) => ({ id, title, players, path: `games/${id}/index.html`, cover: `covers/${id}.svg`, isReady: false });
 
+// A game the owner is trying: it opens on the dev server, and stays "Pronto" on the website and in the app.
+const tryOut = (entry) => ({ ...entry, isOnTrial: true });
+
 // A game the owner has approved: its card opens it.
 const turnOn = (entry) => ({ ...entry, isReady: true });
 
@@ -25,7 +28,7 @@ export const CATEGORIES = [
     games: [
       turnOn(upcoming('snakes-and-ladders', 'Escaleras y serpientes', '2 a 6')),
       inMode(memory, 'duo', '2'),
-      upcoming('parques', 'Parqués', '2 a 6'),
+      tryOut(upcoming('parques', 'Parqués', '2 a 6')),
       upcoming('tic-tac-toe', 'Triqui', '2'),
       upcoming('checkers', 'Damas', '2'),
       upcoming('connect-four', 'Cuatro en línea', '2'),

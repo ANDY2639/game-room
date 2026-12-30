@@ -61,7 +61,7 @@ tests/
 1. Write its tests first.
 2. Create `www/games/<id>/index.html`. Link `../../fonts/fonts.css`, `../../shared/base.css` and `../../shared/back-home.css`, and add the `back-home` link; copy them from any other game.
 3. Add `www/covers/<id>.svg`, about 336 by 206.
-4. Register it in `www/src/games.js`. While `isReady` is false it shows as "Pronto" and cannot be opened.
+4. Register it in `www/src/games.js`. While `isReady` is false it shows as "Pronto" and cannot be opened. Wrapped in `tryOut(…)`, it also opens from the home screen served by `pnpm dev`.
 
 New games use Tailwind through `../../styles/app.css`. Add the game's folder as a `@source` in `styles/app.css`. Match-3, Ball Sort, Memoria and Escaleras y serpientes came with their own styles and keep them.
 

@@ -12,15 +12,19 @@ const PRESSABLE = 'shadow-tile active:translate-y-1 active:shadow-tile-pressed f
 // Dimmed and flat, so it does not look like something to tap.
 const INACTIVE = 'cursor-default select-none text-soft';
 
-function createCard(document, { title, players, path, cover, isReady }) {
+// Only the dev server marks its pages this way.
+const showsTrials = (document) => document.documentElement.hasAttribute('data-shows-trials');
+
+function createCard(document, { title, players, path, cover, isReady, isOnTrial }) {
+  const canOpen = isReady || (isOnTrial && showsTrials(document));
   const children = [
-    element(document, 'img', { className: `aspect-336/206 w-full object-cover ${isReady ? '' : 'opacity-40'}`, src: cover, alt: '', draggable: 'false' }),
+    element(document, 'img', { className: `aspect-336/206 w-full object-cover ${canOpen ? '' : 'opacity-40'}`, src: cover, alt: '', draggable: 'false' }),
     element(document, 'span', { className: 'flex min-h-13 items-center justify-between gap-2.5 px-4 py-1.5' }, [
       element(document, 'span', { className: 'font-display text-2xl leading-[1.1] font-normal', text: title, 'data-title': '' }),
-      element(document, 'span', { className: `whitespace-nowrap ${isReady ? 'text-soft' : 'bg-mango px-2.5 py-0.5 text-ink'}`, text: isReady ? players : 'Pronto', 'data-players': '' }),
+      element(document, 'span', { className: `whitespace-nowrap ${canOpen ? 'text-soft' : 'bg-mango px-2.5 py-0.5 text-ink'}`, text: canOpen ? players : 'Pronto', 'data-players': '' }),
     ]),
   ];
-  return isReady
+  return canOpen
     ? element(document, 'a', { className: `${CARD} ${PRESSABLE}`, href: path }, children)
     : element(document, 'div', { className: `${CARD} ${INACTIVE}`, 'data-upcoming': '' }, children);
 }

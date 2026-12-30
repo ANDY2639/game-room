@@ -43,8 +43,12 @@ describe('games registry', () => {
     ]);
   });
 
-  it('points ready games to an existing page', () => {
-    for (const { id, path } of entries.filter((entry) => entry.isReady)) {
+  it('offers Parqués to be tried', () => {
+    assert.deepEqual(entries.filter(({ isOnTrial }) => isOnTrial).map(({ id }) => id), ['parques']);
+  });
+
+  it('points ready games, and those on trial, to an existing page', () => {
+    for (const { id, path } of entries.filter((entry) => entry.isReady || entry.isOnTrial)) {
       const [page] = path.split('#');
       assert.equal(page, `games/${id}/index.html`);
       assert.ok(existsSync(inWww(page)), id);
