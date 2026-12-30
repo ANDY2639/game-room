@@ -1,10 +1,10 @@
 import { cellAt } from './rules.js';
 
-// rows: how many rows each one spans (snakes, three or more). nearGoal: how many snakes wait in the last two rows.
+// rows: how many rows each one spans (snakes, three or more). guardian: the snake at 99, always a long one. nearGoal: how many snakes wait in the last two rows.
 export const LEVELS = {
-  easy: { label: 'Fácil', ladders: { count: 8, rows: [2, 5] }, snakes: { count: 4, rows: [3, 4] }, nearGoal: 1 },
-  normal: { label: 'Normal', ladders: { count: 7, rows: [2, 4] }, snakes: { count: 6, rows: [3, 5] }, nearGoal: 2 },
-  hard: { label: 'Difícil', ladders: { count: 6, rows: [2, 4] }, snakes: { count: 7, rows: [3, 6] }, nearGoal: 2 },
+  easy: { label: 'Fácil', ladders: { count: 8, rows: [2, 5] }, snakes: { count: 4, rows: [3, 4] }, guardian: { rows: [5, 6] }, nearGoal: 1 },
+  normal: { label: 'Normal', ladders: { count: 7, rows: [2, 4] }, snakes: { count: 6, rows: [3, 5] }, guardian: { rows: [5, 6] }, nearGoal: 2 },
+  hard: { label: 'Difícil', ladders: { count: 6, rows: [2, 4] }, snakes: { count: 7, rows: [3, 6] }, guardian: { rows: [5, 7] }, nearGoal: 2 },
 };
 // The snake of this cell never leaves: only how far down it goes changes.
 export const GUARDIAN = 99;
@@ -59,10 +59,10 @@ export function generateBoard(levelId, seed, occupied = []) {
   const used = new Set([...occupied, ROCKET_TARGET]);
   const segments = [];
 
-  function place(kind, [lowest, highest], clearance) {
+  function place(kind, [lowest, highest], rowRange, clearance) {
     const high = between(lowest, highest);
     const top = cellAt(high);
-    const rows = between(...level[kind].rows);
+    const rows = between(...rowRange);
     const row = top.row - rows;
     const side = between(-MAX_SIDE_STEP, MAX_SIDE_STEP);
     const col = top.col + side;
@@ -86,17 +86,17 @@ export function generateBoard(levelId, seed, occupied = []) {
   }
 
   // Looks for a clear place first and, if there is none, accepts them closer together.
-  function placeSomewhere(kind, range) {
+  function placeSomewhere(kind, range, rowRange = level[kind].rows) {
     for (const clearance of CLEARANCES) {
       for (let attempt = 0; attempt < TRIES_PER_JUMP; attempt += 1) {
-        if (place(kind, range, clearance)) return;
+        if (place(kind, range, rowRange, clearance)) return;
       }
     }
     throw new Error('The board did not fit');
   }
 
   used.delete(GUARDIAN);
-  placeSomewhere('snakes', [GUARDIAN, GUARDIAN]);
+  placeSomewhere('snakes', [GUARDIAN, GUARDIAN], level.guardian.rows);
   for (let index = 1; index < level.snakes.count; index += 1) {
     placeSomewhere('snakes', [index < level.nearGoal ? 81 : 11, GUARDIAN - 1]);
   }

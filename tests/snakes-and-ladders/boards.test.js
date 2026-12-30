@@ -56,6 +56,10 @@ describe('boards', () => {
     for (const level of Object.keys(LEVELS)) assert.ok(new Set(SEEDS.map((seed) => generateBoard(level, seed)[99])).size > 5);
   });
 
+  it('makes the snake at 99 a long one: five rows or more', () => everyBoard((jumps) => {
+    assert.ok(span([99, jumps[99]]).rows >= 5, `99 only goes down to ${jumps[99]}`);
+  }));
+
   it('does not repeat the tail of 99 when asked to avoid the last one, even with a pawn saved at 99', () => SEEDS.forEach((seed) => {
     const tail = generateBoard('normal', seed)[99];
     const next = generateBoard('normal', seed, [99, tail])[99];
