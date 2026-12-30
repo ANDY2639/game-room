@@ -16,12 +16,15 @@
     "test": "node --test \"tests/**/*.test.js\""
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
     "@tailwindcss/postcss": "^4.3.5",
     "jsdom": "^31.3.0",
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
     "cannon-es": "^0.20.0",
     "three": "^0.188.0"
   }

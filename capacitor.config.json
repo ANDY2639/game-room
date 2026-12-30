@@ -1,0 +1,12 @@
+{
+  "appId": "com.andy2639.gameroom",
+  "appName": "Game Room",
+  "webDir": "www",
+  "backgroundColor": "#0c3b30",
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

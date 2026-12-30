@@ -24,7 +24,7 @@ A collection of family games for one shared tablet, also installable on phones. 
    - 2 to 10 fingers, placed anywhere. Lifting or adding a finger restarts the countdown.
 3. Turn the games on one by one, each approved by the owner. Escaleras y serpientes is done and approved. Match-3, Ball Sort and Memoria are already in `www/games/`; Parqués, Triqui, Damas and Cuatro en línea are still to be designed and built, Parqués first.
 4. Shared players and a ranking across all games. Players are set up once from the home screen (Jugadores, up to 6) and saved with their turn order. Games played in turns, such as Escaleras y serpientes and Parqués, start with that order. Show the turn number and the name; without a name, "Jugador 1", "Jugador 2"… Design approved; `docs/design/players-start.dc.html` is interactive: each player has a colour and a name, and puts a finger on their own colour to draw the order. The home design has the "Jugadores" and "Quién ha ganado más" buttons in its header; the code does not have them yet.
-5. Last, for the release: Capacitor and the GitHub Actions workflow that builds the APK for tablet and phone. Until then everything is tried in the browser with `pnpm dev`.
+5. Set up, first release pending: Capacitor and the GitHub Actions workflows that publish the website and build the APK for tablet and phone. Day to day, everything is tried in the browser with `pnpm dev`.
 
 A game is on when its entry in `www/src/games.js` has `isReady: true`. Never turn one on without asking.
 
@@ -37,8 +37,9 @@ A game is on when its entry in `www/src/games.js` has `isReady: true`. Never tur
 - `pnpm dev` serves `www/` with live reload and rebuilds Tailwind on every save. It is our own small server in `scripts/`, with no dependency; published files never contain the reload client.
 - Tests: `node:test` with jsdom.
 - pnpm is the package manager, pinned in `packageManager`.
-- App: Capacitor wraps `www/` into one APK for the whole collection. Not set up yet.
-- APK builds run in GitHub Actions. Pushing a tag publishes the APK as a release.
+- App: Capacitor wraps `www/` into one APK for the whole collection. `android/` is generated in each build and never committed; our changes to it are in `scripts/android/`.
+- APK builds run in GitHub Actions. Pushing a `vX.Y.Z` tag publishes the APK as a release, always signed with the same key.
+- Every push to `main` publishes `www/` to GitHub Pages, under `/game-room/`: paths are always relative.
 
 ## Device features
 

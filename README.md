@@ -20,6 +20,24 @@ pnpm build:vendor # copies Three.js and cannon-es to www/vendor, after updating 
 
 With `pnpm dev`, saving a file updates every open browser, the tablet included. Style changes appear without reloading the page.
 
+## Publish
+
+Both run in GitHub Actions, after the tests.
+
+- **Website**: every push to `main` publishes `www/` to <https://andy2639.github.io/game-room/>.
+- **Android app**: pushing a tag builds the APK with Capacitor and attaches it to a GitHub release. The version comes from the tag, always `vX.Y.Z` and higher than the last one:
+
+  ```bash
+  git tag v1.0.0
+  git push origin v1.0.0
+  ```
+
+  To try the app before a release, run "Build the APK" by hand from the Actions tab: it leaves the APK in the run and publishes nothing.
+
+Every release must be signed with the same key: Android refuses an update signed with another one, and the app would have to be uninstalled, losing saved games. The key lives in the secrets of the repository, never in the code.
+
+The `android/` project is generated in each build and never committed. What we change in it is in `scripts/android/`: icon, launch screen, permissions, version and signature.
+
 ## Structure
 
 ```
@@ -34,7 +52,7 @@ www/                 what gets published and packaged
   fonts/             local fonts and their licences
 styles/app.css       Tailwind source: colours, type and card sizes of the design
 docs/design/         approved screens, exported from Claude Design
-scripts/             development server, CSS build and copy of the libraries
+scripts/             development server, CSS build, copy of the libraries and Android app
 tests/
 ```
 
