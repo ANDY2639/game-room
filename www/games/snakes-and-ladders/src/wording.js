@@ -2,6 +2,10 @@ import { GOAL } from './rules.js';
 
 export const SAVED_MESSAGE = { title: '¡Te salvaste!', cause: 'Tu burbuja explotó', effect: 'Te protegió del debuff' };
 
+// Where a player of a pending match is, and who plays when it goes on.
+export const describePlace = (pos) => (pos ? `Casilla ${pos}` : 'Inicio');
+export const describeNextTurn = (name) => `Le toca a ${name}`;
+
 // What the sign says, so nobody wonders what happened.
 export function trapMessage({ cell, type, to }) {
   const distance = Math.abs(to - cell);

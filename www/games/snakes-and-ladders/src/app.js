@@ -4,6 +4,7 @@ import { confirmTap } from './confirm-tap.js';
 import { recordWin } from './history.js';
 import { jungleSvg } from './jungle-art.js';
 import { createMatch } from './match.js';
+import { createPendingScreen } from './pending-screen.js';
 import { createPlayPanel } from './play-panel.js';
 import { playersForRematch } from './roster.js';
 import { createSettingsScreen } from './settings-screen.js';
@@ -15,7 +16,7 @@ import { createTurnAnimation } from './turn-animation.js';
 import { createVibrator } from './vibration.js';
 import { createWinsPanel } from './wins-panel.js';
 
-// Puts the two screens together: the setup, and the match with its board.
+// Puts the screens together: the setup, the match with its board, and the question about a match left halfway.
 export function startApp(window, { random, createContext }) {
   const { document, navigator } = window;
   const [home, gameScreen, setupForm, playSection, quitButton] = ['home', 'game', 'setup', 'play', 'quit'].map((id) => document.getElementById(id));
@@ -50,12 +51,27 @@ export function startApp(window, { random, createContext }) {
     window.scrollTo(0, 0);
   }
 
-  function leaveMatch() {
-    setup.keepWhoStayed(match.game.players);
-    match.leave();
-    vibrator.vibrate(0);
+  // The setup keeps the names and colours of the match, which is forgotten.
+  function returnToSetup(players) {
+    setup.keepWhoStayed(players);
     showScreen();
     saveTable();
+  }
+
+  function leaveMatch() {
+    const { players } = match.game;
+    match.leave();
+    vibrator.vibrate(0);
+    returnToSetup(players);
+  }
+
+  function askAboutPendingMatch() {
+    home.hidden = true;
+    const pendingScreen = createPendingScreen(document, {
+      onResume: () => match.resume(savedGame),
+      onStartNew: () => returnToSetup(savedGame.players),
+    });
+    pendingScreen.show(savedGame);
   }
 
   function handleSettingChange(name) {
@@ -94,6 +110,7 @@ export function startApp(window, { random, createContext }) {
     onConfirm: leaveMatch,
   });
 
-  if (savedGame) match.resume(savedGame);
-  else showScreen();
+  if (!savedGame) showScreen();
+  else if (savedGame.winner === null) askAboutPendingMatch();
+  else match.resume(savedGame);
 }

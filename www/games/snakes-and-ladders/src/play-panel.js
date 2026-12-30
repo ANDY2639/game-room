@@ -1,8 +1,9 @@
 import { element } from '../../../shared/dom.js';
 import { dieSvg } from './die-art.js';
-import { pawnIcon } from './pawn-art.js';
+import { createPlayerRow } from './player-row.js';
 import { canLeave, playersForRematch } from './roster.js';
 import { colorOf, standings } from './rules.js';
+import { describePlace } from './wording.js';
 
 // The panel beside the board: whose turn it is, the die and where everyone is.
 export function createPlayPanel(document, { settings, onRoll, onRematch, onToggleLeaving }) {
@@ -26,15 +27,12 @@ export function createPlayPanel(document, { settings, onRoll, onRematch, onToggl
 
   function createRow(index, { players, activeIndex, isOver }) {
     const player = players[index];
-    const row = element(document, 'li', { 'data-player': index });
-    row.classList.toggle('on', index === activeIndex);
-    row.classList.toggle('shielded', Boolean(player.shield));
+    const row = createPlayerRow(document, player, {
+      place: describePlace(player.pos),
+      isActive: index === activeIndex,
+    });
+    row.dataset.player = index;
     row.classList.toggle('leaving-player', Boolean(isOver && player.leaving));
-    row.innerHTML = pawnIcon(player);
-    row.append(
-      element(document, 'span', { text: player.name }),
-      element(document, 'b', { text: player.pos ? `Casilla ${player.pos}` : 'Inicio' }),
-    );
     if (isOver && (player.leaving || canLeave(players))) row.append(createLeaveButton(player));
     return row;
   }

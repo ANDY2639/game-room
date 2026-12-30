@@ -1,8 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { describeTurn } from '../../www/games/snakes-and-ladders/src/wording.js';
+import { describePlace, describeTurn } from '../../www/games/snakes-and-ladders/src/wording.js';
 
 const describeResult = (result) => describeTurn('Ana', 3, { steps: [7], trap: null, blocked: false, jump: null, again: false, ...result });
+
+describe('wording of a place', () => {
+  it('gives the cell, or says that the pawn is still off the board', () => {
+    assert.equal(describePlace(34), 'Casilla 34');
+    assert.equal(describePlace(0), 'Inicio');
+  });
+});
 
 describe('wording of a turn', () => {
   it('says where the pawn arrived, bounced or won', () => {

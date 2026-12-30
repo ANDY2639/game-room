@@ -14,6 +14,15 @@
 <body>
 <svg id="jungle" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 800" aria-hidden="true"></svg>
 <div class="wrap">
+<section id="pending" aria-labelledby="pendingTitle" hidden>
+  <div class="back-home-row"><a class="back-home" href="../../index.html" aria-label="Volver a la sala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M13 4l-8 8 8 8M5 12h15"/></svg></a><h1 id="pendingTitle">Tienes una partida pendiente</h1></div>
+  <div class="card">
+    <ul id="pendingList"></ul>
+    <p id="pendingTurn"></p>
+    <button class="go" id="resume">Seguir la partida</button>
+    <button id="startNew">Empezar una nueva</button>
+  </div>
+</section>
 <section id="home">
   <div class="column">
     <div class="back-home-row"><a class="back-home" href="../../index.html" aria-label="Volver a la sala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M13 4l-8 8 8 8M5 12h15"/></svg></a><h1>Escaleras y serpientes</h1></div>

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { randomFrom } from '../../www/games/snakes-and-ladders/src/boards.js';
-import { advance, advanceUntil, openApp, saveMatch } from './open-app.js';
+import { advance, advanceUntil, openApp, resumeMatch, saveMatch } from './open-app.js';
 
 const TURN_LIMIT_MS = 20_000;
 
@@ -19,7 +19,7 @@ describe('match', () => {
   afterEach(() => mock.timers.reset());
 
   it('shows whose turn it is and the cell of each player', async () => {
-    app = openApp({ table: saveMatch({ names: ['Ana', 'Jugador 2'] }) });
+    app = resumeMatch({ table: saveMatch({ names: ['Ana', 'Jugador 2'] }) });
     assert.equal(app.text('#who'), 'Ana');
     app.click('#roll');
     await turnOf('Jugador 2');
@@ -28,7 +28,7 @@ describe('match', () => {
   });
 
   it('locks the die while the pawn moves', async () => {
-    app = openApp({ table: saveMatch({ effects: true }) });
+    app = resumeMatch({ table: saveMatch({ effects: true }) });
     app.click('#roll');
     app.click('#roll');
     assert.ok(app.find('#roll').disabled);
@@ -68,7 +68,7 @@ describe('match', () => {
 
   it('hides the buffs, announces them on landing and then applies the ladder', async () => {
     const traps = { 3: { type: 'bonus', to: 7 }, 9: { type: 'back', to: 4 } };
-    app = openApp({ table: saveMatch({ jumps: { 7: 30 }, traps }) });
+    app = resumeMatch({ table: saveMatch({ jumps: { 7: 30 }, traps }) });
     await turnOf('Ana');
     assert.doesNotMatch(app.text('#board'), /buff|casilla/i);
     app.click('#roll');
@@ -79,7 +79,7 @@ describe('match', () => {
   });
 
   it('plays the whole journey of a turn when the effects are on', async () => {
-    app = openApp({ table: saveMatch({ jumps: { 7: 30 }, traps: { 3: { type: 'bonus', to: 7 } }, effects: true }) });
+    app = resumeMatch({ table: saveMatch({ jumps: { 7: 30 }, traps: { 3: { type: 'bonus', to: 7 } }, effects: true }) });
     await turnOf('Ana');
     app.click('#roll');
     await advanceUntil(() => app.texts('#pops .pop').includes('1'));
@@ -92,7 +92,7 @@ describe('match', () => {
   });
 
   it('slides down a snake', async () => {
-    app = openApp({ table: saveMatch({ positions: [40, 0], jumps: { 43: 18 }, effects: true }) });
+    app = resumeMatch({ table: saveMatch({ positions: [40, 0], jumps: { 43: 18 }, effects: true }) });
     app.click('#roll');
     await sign('¡Ups!');
     await turnOf('Luis');
@@ -100,7 +100,7 @@ describe('match', () => {
   });
 
   it('shows the bubble on the pawn, which bursts and saves it from a debuff', async () => {
-    app = openApp({ table: saveMatch({ traps: { 3: { type: 'bubble', to: 3 }, 6: { type: 'back', to: 1 } } }) });
+    app = resumeMatch({ table: saveMatch({ traps: { 3: { type: 'bubble', to: 3 }, 6: { type: 'back', to: 1 } } }) });
     const wearing = () => app.findAll('#pawns .shielded').length;
     await turnOf('Ana');
     assert.equal(wearing(), 0);
@@ -120,7 +120,7 @@ describe('match', () => {
   });
 
   it('announces who loses the turn after falling asleep', async () => {
-    app = openApp({ table: saveMatch({ traps: { 3: { type: 'sleep', to: 3 } } }) });
+    app = resumeMatch({ table: saveMatch({ traps: { 3: { type: 'sleep', to: 3 } } }) });
     await turnOf('Ana');
     app.click('#roll');
     await sign('Pierdes tu próximo turno');
@@ -131,7 +131,7 @@ describe('match', () => {
   });
 
   it('plays by itself when the machine has the turn', async () => {
-    app = openApp({ table: saveMatch({ computers: ['Luis'] }) });
+    app = resumeMatch({ table: saveMatch({ computers: ['Luis'] }) });
     app.click('#roll');
     await advanceUntil(() => app.text('#who') === 'Luis');
     await advanceUntil(() => {
@@ -183,6 +183,7 @@ describe('match', () => {
     app.click('#start');
     await advance(1200);
     app = app.reload();
+    app.click('#resume');
     assert.equal(marks().length, 25);
     assert.equal(app.text('#who'), '5');
     await ready();
@@ -190,6 +191,7 @@ describe('match', () => {
     await turnOf('Jugador 2');
     const played = rows();
     app = app.reload();
+    app.click('#resume');
     assert.equal(marks().length, 0);
     assert.deepEqual(rows(), played);
     assert.equal(app.text('#who'), 'Jugador 2');
@@ -197,7 +199,7 @@ describe('match', () => {
   });
 
   it('records the win, and shows the result with the history', async () => {
-    app = openApp({ table: saveMatch({ positions: [97, 0] }) });
+    app = resumeMatch({ table: saveMatch({ positions: [97, 0] }) });
     app.click('#roll');
     await advanceUntil(() => app.isVisible('#again'));
     assert.deepEqual([app.text('#turnLabel'), app.text('#who')], ['¡Ganó!', 'Ana']);
@@ -211,7 +213,7 @@ describe('match', () => {
   });
 
   it('lets someone be taken out of the rematch with the X, and the next match keeps the rest', async () => {
-    app = openApp({ table: saveMatch({ names: ['Ana', 'Luis', 'Sol'], positions: [97, 97, 97] }) });
+    app = resumeMatch({ table: saveMatch({ names: ['Ana', 'Luis', 'Sol'], positions: [97, 97, 97] }) });
     assert.equal(app.findAll('#list button').length, 0, 'there is no X during the match');
     app.click('#roll');
     await advanceUntil(() => app.isVisible('#again'));
@@ -227,7 +229,7 @@ describe('match', () => {
   });
 
   it('leaves nothing of an abandoned match in the next one', async () => {
-    app = openApp({ table: saveMatch({ traps: { 3: { type: 'bonus', to: 60 } }, positions: [0, 1] }) });
+    app = resumeMatch({ table: saveMatch({ traps: { 3: { type: 'bonus', to: 60 } }, positions: [0, 1] }) });
     app.click('#roll');
     await sign('Te regala');
     app.click('#quit');
@@ -242,7 +244,7 @@ describe('match', () => {
   it('opens a match saved by an older version', async () => {
     const table = saveMatch({ positions: [1, 0] });
     const { jumps, traps, level, reshuffleEvery, rounds, ...oldGame } = table.game;
-    app = openApp({ table: { ...table, game: oldGame } });
+    app = resumeMatch({ table: { ...table, game: oldGame } });
     app.click('#roll');
     await turnOf('Luis');
     assert.equal(rows()[0], 'Ana Casilla 25');

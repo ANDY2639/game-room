@@ -304,6 +304,39 @@ select:focus-visible {
   accent-color: var(--mango);
 }
 
+/* ---------- Pending match ---------- */
+
+#pending {
+  display: grid;
+  gap: 16px;
+  max-width: 520px;
+  min-height: calc(100dvh - 16px);
+  margin: auto;
+  align-content: center;
+}
+
+#pending h1 {
+  font-size: 32px;
+}
+
+#pendingList li {
+  min-height: 46px;
+  font-size: 18px;
+}
+
+#pendingTurn {
+  margin: 12px 0;
+  font: 400 22px/1.1 'Lilita One', Nunito, sans-serif;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+#startNew {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 14px;
+}
+
 /* ---------- Panel beside the board ---------- */
 
 #play {
@@ -874,7 +907,8 @@ ol small {
     grid-template-columns: min(var(--fit), 100% - 432px) minmax(0, 420px);
     gap: 16px;
   }
-  #home {
+  #home,
+  #pending {
     zoom: 1.25;
     min-height: calc((100dvh - 16px) / 1.25);
   }

@@ -28,6 +28,7 @@ export function openApp({ table, wins, random = ALWAYS_THREE, canVibrate = true,
   const { window } = new JSDOM(html, { url: 'http://localhost/games/snakes-and-ladders/' });
   const { document } = window;
   const vibrations = [];
+  const createContext = mock.fn(() => { throw new Error('no audio here'); });
   const systemTheme = Object.assign(new window.EventTarget(), { matches: isSystemDark });
   window.matchMedia = () => systemTheme;
   window.scrollTo = () => {};
@@ -36,7 +37,7 @@ export function openApp({ table, wins, random = ALWAYS_THREE, canVibrate = true,
   if (table) window.localStorage.setItem(TABLE_KEY, JSON.stringify(table));
   if (wins) window.localStorage.setItem(WINS_KEY, JSON.stringify(wins));
   if (isStorageBlocked) Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
-  startApp(window, { random, createContext: () => { throw new Error('no audio here'); } });
+  startApp(window, { random, createContext });
 
   const find = (selector) => document.querySelector(selector);
   const findAll = (selector) => [...document.querySelectorAll(selector)];
@@ -51,6 +52,7 @@ export function openApp({ table, wins, random = ALWAYS_THREE, canVibrate = true,
     },
     text: (selector) => find(selector).textContent.trim(),
     texts: (selector) => findAll(selector).map((node) => node.textContent.trim()),
+    hasSounded: () => createContext.mock.callCount() > 0,
     isVisible: (selector) => !find(selector).closest('[hidden]'),
     changeSystemTheme(isDark) {
       systemTheme.matches = isDark;
@@ -60,6 +62,13 @@ export function openApp({ table, wins, random = ALWAYS_THREE, canVibrate = true,
     readWins: () => read(WINS_KEY),
     reload: () => openApp({ table: read(TABLE_KEY), wins: read(WINS_KEY), random, canVibrate, isSystemDark }),
   };
+}
+
+// Opens the game with a saved match and goes on with it.
+export function resumeMatch(options) {
+  const app = openApp(options);
+  app.click('#resume');
+  return app;
 }
 
 export async function advance(ms) {
