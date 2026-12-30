@@ -13,8 +13,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    outputs:
-      apk: ${{ steps.apk.outputs.name }}
     steps:
       - name: Look for the signing key
         id: key
@@ -101,9 +99,11 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: ${{ needs.build.outputs.apk }}
+          # By pattern: GitHub drops a job output with the name, because it contains the key alias, a secret.
+          pattern: game-room-*.apk
+          merge-multiple: true
+          skip-decompress: true # An APK is a ZIP inside.
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-          APK: ${{ needs.build.outputs.apk }}
-        run: gh release create "$GITHUB_REF_NAME" "$APK" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Game Room $GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" game-room-*.apk --repo "$GITHUB_REPOSITORY" --verify-tag --title "Game Room $GITHUB_REF_NAME" --generate-notes
