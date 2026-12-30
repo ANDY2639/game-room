@@ -3,6 +3,7 @@
 @source '../www/src';
 @source '../www/games/dice';
 @source '../www/games/coin-flip';
+@source '../www/games/turns';
 
 /* Tablet in landscape is the starting point. */
 @custom-variant roomy (@media (width > 1100px) and (height > 700px) and (aspect-ratio >= 1));
@@ -34,6 +35,17 @@
   --color-cloth-shadow: #0a1f40;
   --color-coin-rim: #d9951f;
   --color-coin-shine: #ffe6a8;
+  --color-pad: #052019;
+  --color-hint-ring: #2f7a63;
+  --color-hint-dot: #0e4033;
+  --color-finger-red: #ff4d5e;
+  --color-finger-blue: #3aa0ff;
+  --color-finger-green: #35d39a;
+  --color-finger-pink: #ff7dc4;
+  --color-finger-purple: #a970ff;
+  --color-finger-orange: #ff8a3d;
+  --color-finger-lime: #c4ec3f;
+  --color-finger-cyan: #4fe0ee;
 
   --shadow-tile: 0 6px 0 var(--color-tile-edge);
   --shadow-tile-pressed: 0 2px 0 var(--color-tile-edge);
@@ -48,6 +60,8 @@
   --animate-rays: rays 450ms ease-out both;
   --animate-confetti: confetti 2.4s cubic-bezier(0.2, 0.7, 0.5, 1) both;
   --animate-streak: streak 500ms ease-out both;
+  --animate-flood: grow 550ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  --animate-pop: grow 450ms 350ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
 
   @keyframes burst {
     from {
@@ -93,6 +107,12 @@
     to {
       opacity: 0;
       transform: translateY(5rem) rotate(400deg);
+    }
+  }
+
+  @keyframes grow {
+    from {
+      scale: 0;
     }
   }
 
@@ -239,4 +259,201 @@
   left: 50%;
   width: min(var(--coin) * 1.7, 90cqw);
   translate: -50%;
+}
+
+/* Where the fingers go. Everything about a finger follows from --marker, its diameter; the words for the winner
+   take --label-width. The code reads both to keep them inside the pad. */
+@utility turns-area {
+  --marker: 140px;
+  --label-width: 430px;
+
+  @variant roomy {
+    --marker: 150px;
+    --label-width: 520px;
+  }
+
+  @variant tall {
+    --marker: 116px;
+    --label-width: 310px;
+  }
+}
+
+@utility turns-hint-ring {
+  r: calc(var(--marker) * 0.46);
+  fill: none;
+  stroke: var(--color-hint-ring);
+  stroke-width: 5px;
+  stroke-dasharray: 4 13;
+  stroke-linecap: round;
+}
+
+@utility turns-hint-dot {
+  r: calc(var(--marker) * 0.25);
+  fill: var(--color-hint-dot);
+}
+
+@utility turns-countdown {
+  --size: 112px;
+
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  margin: auto;
+  border-radius: 50%;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font: calc(var(--size) * 0.62) / 1 var(--font-display);
+
+  @variant roomy {
+    --size: 140px;
+  }
+
+  @variant tall {
+    --size: 110px;
+  }
+}
+
+/* A finger wears its colour as text colour. Its look is idle, lit, dimmed (still waiting) or placed (it has a number). */
+@utility turns-marker {
+  position: absolute;
+  inset: 0;
+  transition: scale 90ms, opacity 90ms;
+
+  [data-look='lit'] & {
+    scale: 1.22;
+  }
+
+  [data-look='placed'] & {
+    scale: 1.1;
+  }
+
+  [data-look='dimmed'] & {
+    scale: 0.86;
+    opacity: 0.32;
+  }
+
+  @variant motion-reduce {
+    transition: none;
+  }
+}
+
+/* Painted light instead of a blurred shadow: lighting a finger only changes an opacity, which is cheap on a slow tablet. */
+@utility turns-glow {
+  --spread: 50px;
+  --edge: calc(var(--marker) / 2 - 2px);
+
+  position: absolute;
+  inset: calc(var(--spread) * -1);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    transparent var(--edge),
+    color-mix(in srgb, currentColor 60%, transparent) var(--edge),
+    color-mix(in srgb, currentColor 34%, transparent) calc(var(--edge) + var(--spread) * 0.33),
+    color-mix(in srgb, currentColor 12%, transparent) calc(var(--edge) + var(--spread) * 0.63),
+    color-mix(in srgb, currentColor 3%, transparent) calc(var(--edge) + var(--spread) * 0.85),
+    transparent
+  );
+}
+
+@utility turns-glow-idle {
+  [data-look='lit'] & {
+    opacity: 0;
+  }
+}
+
+@utility turns-glow-lit {
+  --spread: 140px;
+
+  opacity: 0;
+
+  [data-look='lit'] & {
+    opacity: 1;
+  }
+}
+
+@utility turns-ring {
+  position: absolute;
+  inset: 0;
+  border: calc(var(--marker) * 0.075) solid;
+  border-radius: 50%;
+}
+
+@utility turns-core {
+  position: absolute;
+  inset: calc(var(--marker) * 0.16);
+  border-radius: 50%;
+  background: currentColor;
+
+  [data-look='placed'] & {
+    background: var(--color-cream);
+  }
+
+  [data-look='lit'] & {
+    background: var(--color-white);
+  }
+}
+
+@utility turns-number {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-ink);
+  font: calc(var(--marker) * 0.52) / 1 var(--font-display);
+}
+
+/* The winner's colour, that grows from the finger until it covers the pad: --reach is how far the last corner is,
+   and a little more hides the soft edge of the circle. */
+@utility turns-flood {
+  position: absolute;
+  inset: calc(var(--reach) * -1.02);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: currentColor;
+
+  @variant motion-safe {
+    animation: var(--animate-flood);
+  }
+}
+
+@utility turns-rays {
+  --ray: color-mix(in srgb, var(--color-white) 22%, transparent);
+
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from -5.16deg, var(--ray) 0 10.3deg, transparent 10.4deg 22.4deg, var(--ray) 22.5deg);
+}
+
+@utility turns-badge {
+  position: relative;
+  width: calc(var(--marker) * 1.7);
+}
+
+@utility turns-label {
+  position: absolute;
+  left: calc(var(--label-width) / -2);
+  width: var(--label-width);
+  translate: 0 -50%;
+  color: var(--color-ink);
+  font: 3.75rem / 1.2 var(--font-display);
+  text-align: center;
+  white-space: nowrap;
+
+  @variant roomy {
+    font-size: 4.625rem;
+  }
+
+  @variant tall {
+    font-size: 2.75rem;
+  }
+
+  @variant motion-safe {
+    animation: var(--animate-pop);
+  }
 }

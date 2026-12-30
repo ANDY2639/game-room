@@ -47,7 +47,7 @@ www/                 what gets published and packaged
   games/<id>/        one self-contained game per folder
   covers/<id>.svg    card art
   styles/app.css     built by Tailwind, never edited by hand
-  shared/            page defaults, the link back to the home screen and a DOM helper
+  shared/            page defaults, the link back to the home screen, and helpers for the DOM, saved data and sound
   vendor/            Three.js and cannon-es with their licences, never edited by hand
   fonts/             local fonts and their licences
 styles/app.css       Tailwind source: colours, type and card sizes of the design

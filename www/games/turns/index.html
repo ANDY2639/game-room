@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Turnos</title>
+<meta name="description" content="Cada uno pone un dedo en la pantalla y sale quién empieza, o el turno de cada persona. De 2 a 10 personas.">
+<meta name="theme-color" content="#0c3b30">
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../../shared/base.css">
+<link rel="stylesheet" href="../../shared/back-home.css">
+<link rel="stylesheet" href="../../styles/app.css">
+<script type="module" src="src/main.js"></script>
+</head>
+<body class="grid h-safe-screen grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-3 overflow-hidden bg-ground px-4.5 pt-3.5 pb-5 font-sans font-bold text-cream select-none roomy:gap-5.5 roomy:px-8 roomy:pt-6 roomy:pb-8 tall:px-4 tall:pt-4 tall:pb-6">
+<header class="flex items-center gap-4 tall:flex-wrap tall:gap-3">
+<a class="back-home border-0! bg-panel! roomy:size-15!" href="../../index.html" aria-label="Volver a la sala"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M13 4l-8 8 8 8M5 12h15"/></svg></a>
+<h1 class="font-display text-4xl leading-none font-normal whitespace-nowrap roomy:text-[2.875rem] tall:flex-1 tall:text-[1.6875rem]">Turnos</h1>
+<div class="grid grid-cols-[auto_auto] gap-1 tall:order-last tall:basis-full tall:grid-cols-2" role="group" aria-label="Modalidad">
+<button class="h-13 cursor-pointer bg-panel px-4 font-display text-[1.3125rem] font-normal whitespace-nowrap focus-visible:z-1 aria-pressed:bg-mango aria-pressed:text-ink focus-visible:outline-4 focus-visible:outline-offset-3 focus-visible:outline-cream roomy:h-15 roomy:px-5.5 roomy:text-2xl tall:h-12.5 tall:px-2 tall:text-[1.1875rem]" type="button" aria-pressed="true" data-mode="first">¿Quién empieza?</button>
+<button class="h-13 cursor-pointer bg-panel px-4 font-display text-[1.3125rem] font-normal whitespace-nowrap focus-visible:z-1 aria-pressed:bg-mango aria-pressed:text-ink focus-visible:outline-4 focus-visible:outline-offset-3 focus-visible:outline-cream roomy:h-15 roomy:px-5.5 roomy:text-2xl tall:h-12.5 tall:px-2 tall:text-[1.1875rem]" type="button" aria-pressed="false" data-mode="order">Orden de turnos</button>
+</div>
+<p class="flex-1 text-right text-lg leading-tight text-soft roomy:text-[1.3125rem] tall:sr-only" aria-live="polite" data-status>De 2 a 10 personas</p>
+<button class="group grid size-13 cursor-pointer place-items-center bg-panel focus-visible:outline-4 focus-visible:outline-offset-3 focus-visible:outline-cream roomy:size-15" type="button" aria-label="Silenciar" data-mute><svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="group-data-muted:hidden" d="M17 9c1.4 1.8 1.4 4.2 0 6M20 6.5c2.7 3.3 2.7 7.7 0 11"/><path class="hidden group-data-muted:block" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+</header>
+<main class="turns-area relative min-h-0 bg-pad ring-4 ring-panel" data-area>
+<div class="absolute inset-0 cursor-pointer touch-none overflow-hidden" role="application" aria-label="Zona para poner los dedos" data-pad>
+<div class="pointer-events-none absolute inset-0" data-prompt>
+<div data-hints>
+<svg class="absolute inset-0 size-full tall:hidden" aria-hidden="true"><circle class="turns-hint-ring" cx="14%" cy="24%"/><circle class="turns-hint-dot" cx="14%" cy="24%"/><circle class="turns-hint-ring" cx="38%" cy="13%"/><circle class="turns-hint-dot" cx="38%" cy="13%"/><circle class="turns-hint-ring" cx="70%" cy="16%"/><circle class="turns-hint-dot" cx="70%" cy="16%"/><circle class="turns-hint-ring" cx="88%" cy="42%"/><circle class="turns-hint-dot" cx="88%" cy="42%"/><circle class="turns-hint-ring" cx="80%" cy="82%"/><circle class="turns-hint-dot" cx="80%" cy="82%"/><circle class="turns-hint-ring" cx="50%" cy="88%"/><circle class="turns-hint-dot" cx="50%" cy="88%"/><circle class="turns-hint-ring" cx="20%" cy="80%"/><circle class="turns-hint-dot" cx="20%" cy="80%"/></svg>
+<svg class="absolute inset-0 hidden size-full tall:block" aria-hidden="true"><circle class="turns-hint-ring" cx="24%" cy="10%"/><circle class="turns-hint-dot" cx="24%" cy="10%"/><circle class="turns-hint-ring" cx="74%" cy="15%"/><circle class="turns-hint-dot" cx="74%" cy="15%"/><circle class="turns-hint-ring" cx="20%" cy="29%"/><circle class="turns-hint-dot" cx="20%" cy="29%"/><circle class="turns-hint-ring" cx="80%" cy="72%"/><circle class="turns-hint-dot" cx="80%" cy="72%"/><circle class="turns-hint-ring" cx="25%" cy="86%"/><circle class="turns-hint-dot" cx="25%" cy="86%"/><circle class="turns-hint-ring" cx="72%" cy="91%"/><circle class="turns-hint-dot" cx="72%" cy="91%"/></svg>
+</div>
+<p class="absolute inset-x-0 top-[calc(50%+12px)] text-center font-display text-[2.875rem] leading-[1.05] font-normal roomy:text-[3.625rem] tall:px-10 tall:text-[2.125rem]" data-prompt-text>Pongan un dedo cada uno</p>
+<p class="absolute inset-x-0 bottom-[calc(50%+12px)] rotate-180 text-center font-display text-[2.875rem] leading-[1.05] font-normal roomy:text-[3.625rem] tall:px-10 tall:text-[2.125rem]" aria-hidden="true" data-prompt-text>Pongan un dedo cada uno</p>
+</div>
+<div class="turns-countdown pointer-events-none" data-countdown hidden></div>
+<div class="pointer-events-none" data-fingers></div>
+<div class="pointer-events-none absolute inset-0 overflow-hidden" data-result hidden>
+<div class="absolute top-0 left-0 size-0" data-flood><div class="turns-flood"><div class="turns-rays"></div><svg class="turns-badge" viewBox="-127.5 -127.5 255 255" aria-hidden="true"><g class="stroke-ink" stroke-width="7.5"><circle class="fill-none" r="123"/><circle class="fill-cream" r="99"/></g><path class="fill-ink" d="M0 -54L14.1 -19.4L51.4 -16.7L22.8 7.4L31.7 43.7L0 24L-31.7 43.7L-22.8 7.4L-51.4 -16.7L-14.1 -19.4z"/></svg></div></div>
+<div class="absolute top-0 left-0 size-0" data-label><p class="turns-label">¡Tú empiezas!</p></div>
+</div>
+</div>
+<button class="absolute bottom-5 h-15 w-37.5 cursor-pointer touch-manipulation bg-ink font-display text-[1.625rem] font-normal data-[again-corner=left]:left-5 data-[again-corner=right]:right-5 focus-visible:outline-4 focus-visible:outline-offset-3 focus-visible:outline-cream" type="button" data-again="chosen" data-again-corner="right" hidden>Otra vez</button>
+<button class="absolute top-1/2 left-1/2 h-16 w-42.5 -translate-1/2 cursor-pointer touch-manipulation bg-mango font-display text-[1.75rem] font-normal text-ink ring-6 ring-pad focus-visible:outline-4 focus-visible:outline-offset-3 focus-visible:outline-cream" type="button" data-again="ordered" hidden>Otra vez</button>
+<template data-finger-template><span class="group absolute top-0 left-0 size-(--marker)" data-finger><span class="turns-marker"><span class="turns-glow turns-glow-idle"></span><span class="turns-glow turns-glow-lit"></span><span class="turns-ring"></span><span class="turns-core"></span><span class="turns-number" data-number></span></span></span></template>
+</main>
+</body>
+</html>
