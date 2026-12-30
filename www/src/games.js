@@ -28,7 +28,7 @@ export const CATEGORIES = [
     games: [
       turnOn(upcoming('snakes-and-ladders', 'Escaleras y serpientes', '2 a 6')),
       inMode(memory, 'duo', '2'),
-      tryOut(upcoming('parques', 'Parqués', '2 a 6')),
+      turnOn(upcoming('parques', 'Parqués', '2 a 6')),
       upcoming('tic-tac-toe', 'Triqui', '2'),
       upcoming('checkers', 'Damas', '2'),
       upcoming('connect-four', 'Cuatro en línea', '2'),

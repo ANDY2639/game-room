@@ -37,14 +37,11 @@ describe('games registry', () => {
   it('has only the approved games turned on', () => {
     assert.deepEqual(entries.filter(({ isReady }) => isReady).map(({ id, players }) => [id, players]), [
       ['snakes-and-ladders', '2 a 6'],
+      ['parques', '2 a 6'],
       ['dice', 'Para cualquier juego'],
       ['coin-flip', 'Para cualquier juego'],
       ['turns', '2 a 10'],
     ]);
-  });
-
-  it('offers Parqués to be tried', () => {
-    assert.deepEqual(entries.filter(({ isOnTrial }) => isOnTrial).map(({ id }) => id), ['parques']);
   });
 
   it('points ready games, and those on trial, to an existing page', () => {
